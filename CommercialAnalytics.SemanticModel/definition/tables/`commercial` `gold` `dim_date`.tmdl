@@ -1,0 +1,129 @@
+/// Calendario. Una fila por fecha.
+table '`commercial` `gold` `dim_date`'
+	lineageTag: 87d442cc-164e-4ad1-9e09-12920c067d77
+	dataCategory: Time
+
+	column date
+		dataType: dateTime
+		isUnique
+		formatString: Long Date
+		lineageTag: a9789c62-a806-4e3b-9380-c4113a04f678
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2217031a-9394-48f5-b472-995db837910a
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = User
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: a431a655-06cf-4ea7-8dcc-41ec5fae526c
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = User
+
+	column quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: f1fc0580-394a-4372-b2c8-0768703f391d
+		summarizeBy: none
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = User
+
+	column month_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 9f7f548e-cee5-42d1-9f80-0c852ad9d560
+		summarizeBy: none
+		sourceColumn: month_number
+
+		annotation SummarizationSetBy = User
+
+	column month_name
+		dataType: string
+		lineageTag: 73c791f6-89f0-4013-8df4-fc69af5191b2
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_month
+		dataType: string
+		lineageTag: 3548914d-8d07-4e48-b5b7-67d87afbeefe
+		summarizeBy: none
+		sourceColumn: year_month
+		sortByColumn: year_month_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_month_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 08439d82-fcad-4035-a3b5-76c85a97bb72
+		summarizeBy: none
+		sourceColumn: year_month_key
+
+		annotation SummarizationSetBy = User
+
+	column day_of_month
+		dataType: int64
+		formatString: 0
+		lineageTag: 8936d3f1-fadf-49b0-9c67-12ea170768d9
+		summarizeBy: none
+		sourceColumn: day_of_month
+
+		annotation SummarizationSetBy = User
+
+	column day_name
+		dataType: string
+		lineageTag: ecbc48b7-b298-4bb0-9a7a-62012f3b3fd4
+		summarizeBy: none
+		sourceColumn: day_name
+		sortByColumn: day_of_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_week
+		dataType: int64
+		formatString: 0
+		lineageTag: a5859447-8843-461d-a558-f593f8d4490e
+		summarizeBy: none
+		sourceColumn: day_of_week
+
+		annotation SummarizationSetBy = User
+
+	column is_weekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 0bebe30e-b0b8-426e-a382-2f260c675532
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '`commercial` `gold` `dim_date`' = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog="commercial", Database="gold", QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    dim_date_gold_commercial_Table = Source{[Item="dim_date",Schema="gold",Catalog="commercial",Kind="Table"]}[Data]
+				in
+				    dim_date_gold_commercial_Table
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,335 @@
+/// Un registro por pedido: fechas, plazos e importes conciliados.
+table '`commercial` `gold` `fact_orders`'
+	lineageTag: d5a35f63-7874-47ea-8033-e25d5ae34569
+
+	column order_id
+		dataType: string
+		isHidden
+		lineageTag: a307e324-e9af-4617-9cb2-d690770bc148
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: string
+		isHidden
+		lineageTag: 09be25a3-bc55-4b0f-aec1-54657852e57a
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_status
+		dataType: string
+		isHidden
+		lineageTag: acbf9a25-e144-4e97-be0e-833532f530c3
+		summarizeBy: none
+		sourceColumn: order_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_purchase_timestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: ee8f2773-69e2-4f9b-a9cb-db7123349b8e
+		summarizeBy: none
+		sourceColumn: order_purchase_timestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_approved_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: b6a97851-62c8-4ab3-97db-1a9834568f31
+		summarizeBy: none
+		sourceColumn: order_approved_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_delivered_carrier_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: d2240347-fd6d-4b20-a56e-4b5458baa096
+		summarizeBy: none
+		sourceColumn: order_delivered_carrier_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_delivered_customer_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 6d31f5ce-8694-4adf-abc1-e9242d511ee1
+		summarizeBy: none
+		sourceColumn: order_delivered_customer_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_estimated_delivery_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: b5cc01da-e8ff-4d04-a528-7f3037a9eaa3
+		summarizeBy: none
+		sourceColumn: order_estimated_delivery_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column dq_incomplete_delivery
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 513e6071-a645-4909-b917-46a9180aaa89
+		summarizeBy: none
+		sourceColumn: dq_incomplete_delivery
+
+		annotation SummarizationSetBy = Automatic
+
+	column dq_invalid_sequence
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: e526b114-3fa7-495a-958c-371a910daf2f
+		summarizeBy: none
+		sourceColumn: dq_invalid_sequence
+
+		annotation SummarizationSetBy = Automatic
+
+	column purchase_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d1806b5a-1b4a-4fbe-b291-2479a81356af
+		summarizeBy: none
+		sourceColumn: purchase_date_key
+
+		annotation SummarizationSetBy = User
+
+	column approval_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fc670041-577b-4fd8-8de9-760ce53d2f00
+		summarizeBy: none
+		sourceColumn: approval_date_key
+
+		annotation SummarizationSetBy = User
+
+	column carrier_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c471dfcf-dff6-4925-ac41-fbead48837d8
+		summarizeBy: none
+		sourceColumn: carrier_date_key
+
+		annotation SummarizationSetBy = User
+
+	column delivery_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 01561842-fa97-4218-8922-a89b2d8df273
+		summarizeBy: none
+		sourceColumn: delivery_date_key
+
+		annotation SummarizationSetBy = User
+
+	column estimated_delivery_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b23bb426-01c1-415b-a149-dcc3f7fb22e2
+		summarizeBy: none
+		sourceColumn: estimated_delivery_date_key
+
+		annotation SummarizationSetBy = User
+
+	column item_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 10e60174-3b74-4b02-b3d3-2d6150663d61
+		summarizeBy: sum
+		sourceColumn: item_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_amount_brl
+		dataType: double
+		isHidden
+		lineageTag: a66c4d48-20f5-4139-9086-fe955458f5bf
+		summarizeBy: sum
+		sourceColumn: product_amount_brl
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column freight_amount_brl
+		dataType: double
+		isHidden
+		lineageTag: 85124466-3584-42b2-8a85-7e6e6f7acf94
+		summarizeBy: sum
+		sourceColumn: freight_amount_brl
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column expected_amount_brl
+		dataType: double
+		lineageTag: 54b0d3a3-4170-4316-8522-76b348e248de
+		summarizeBy: none
+		sourceColumn: expected_amount_brl
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column product_amount_usd
+		dataType: double
+		isHidden
+		lineageTag: ca6a1beb-d649-4a04-9879-7f4ffd6f9926
+		summarizeBy: sum
+		sourceColumn: product_amount_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column freight_amount_usd
+		dataType: double
+		isHidden
+		lineageTag: 3ee0e4d3-da61-4d18-9c84-3a9b253218d3
+		summarizeBy: sum
+		sourceColumn: freight_amount_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column expected_amount_usd
+		dataType: double
+		lineageTag: afee02d5-c5d1-4407-b9bb-8f48542f1fb1
+		summarizeBy: none
+		sourceColumn: expected_amount_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column payment_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 06e03639-e41c-47ea-ad8f-fcaf957f713e
+		summarizeBy: sum
+		sourceColumn: payment_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column paid_amount_brl
+		dataType: double
+		isHidden
+		lineageTag: a957be3f-1ab7-4c19-bd91-59aff7cec8f3
+		summarizeBy: sum
+		sourceColumn: paid_amount_brl
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column payment_type_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1e4d782f-79ae-49e2-8ef1-c005bf41da76
+		summarizeBy: sum
+		sourceColumn: payment_type_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column has_items
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 6d815e87-2de6-4aee-bbdd-7a863b08a2d9
+		summarizeBy: none
+		sourceColumn: has_items
+
+		annotation SummarizationSetBy = Automatic
+
+	column has_payments
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 01013d39-5a15-43df-847e-b926df81cb45
+		summarizeBy: none
+		sourceColumn: has_payments
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 0a8e65ac-c518-4d43-a66c-a28eb1eb3c65
+		summarizeBy: none
+		sourceColumn: order_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_difference_brl
+		dataType: double
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 6c2c1787-cc4f-4765-9f02-9d5b5646f90f
+		summarizeBy: none
+		sourceColumn: payment_difference_brl
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column reconciliation_status
+		dataType: string
+		isHidden
+		lineageTag: d6161c94-d86b-4d72-a0f3-44ace03d74d1
+		summarizeBy: none
+		sourceColumn: reconciliation_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivery_days
+		dataType: int64
+		formatString: 0
+		lineageTag: b5b04692-79ad-4155-a4bf-61b65b8ebfd6
+		summarizeBy: none
+		sourceColumn: delivery_days
+
+		annotation SummarizationSetBy = User
+
+	column delivery_delay_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 1b69b4b9-0b7d-4fec-a7f8-ef220ac54b13
+		summarizeBy: none
+		sourceColumn: delivery_delay_days
+
+		annotation SummarizationSetBy = User
+
+	column is_late_delivery
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 331e8fe1-2213-4f35-9f6c-e4addb9d8a68
+		summarizeBy: none
+		sourceColumn: is_late_delivery
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '`commercial` `gold` `fact_orders`' = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog="commercial", Database="gold", QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    fact_orders_gold_commercial_Table = Source{[Item="fact_orders",Schema="gold",Catalog="commercial",Kind="Table"]}[Data]
+				in
+				    fact_orders_gold_commercial_Table
+
+	annotation PBI_ResultType = Table
+

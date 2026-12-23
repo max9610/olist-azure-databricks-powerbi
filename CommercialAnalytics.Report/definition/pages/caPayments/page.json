@@ -1,0 +1,138 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "caPayments",
+  "displayName": "Payments & Reconciliation",
+  "displayOption": "FitToPage",
+  "height": 900,
+  "width": 1600,
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "py_page_cutoff",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "`commercial` `gold` `dim_date`"
+              }
+            },
+            "Property": "date"
+          }
+        },
+        "type": "Advanced",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "d",
+              "Entity": "`commercial` `gold` `dim_date`",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Comparison": {
+                  "ComparisonKind": 4,
+                  "Left": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Source": "d"
+                        }
+                      },
+                      "Property": "date"
+                    }
+                  },
+                  "Right": {
+                    "Literal": {
+                      "Value": "datetime'2018-08-31T00:00:00'"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User"
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "py_slicer_payment_type",
+      "target": "py_kpi_match",
+      "type": "NoFilter"
+    },
+    {
+      "source": "py_slicer_payment_type",
+      "target": "py_kpi_gap",
+      "type": "NoFilter"
+    },
+    {
+      "source": "py_slicer_payment_type",
+      "target": "py_line_expected_paid",
+      "type": "NoFilter"
+    },
+    {
+      "source": "py_slicer_payment_type",
+      "target": "py_matrix_recon",
+      "type": "NoFilter"
+    },
+    {
+      "source": "py_bar_type",
+      "target": "py_kpi_match",
+      "type": "NoFilter"
+    },
+    {
+      "source": "py_bar_type",
+      "target": "py_kpi_gap",
+      "type": "NoFilter"
+    },
+    {
+      "source": "py_bar_type",
+      "target": "py_line_expected_paid",
+      "type": "NoFilter"
+    },
+    {
+      "source": "py_bar_type",
+      "target": "py_matrix_recon",
+      "type": "NoFilter"
+    },
+    {
+      "source": "py_col_installments",
+      "target": "py_kpi_match",
+      "type": "NoFilter"
+    },
+    {
+      "source": "py_col_installments",
+      "target": "py_kpi_gap",
+      "type": "NoFilter"
+    },
+    {
+      "source": "py_col_installments",
+      "target": "py_line_expected_paid",
+      "type": "NoFilter"
+    },
+    {
+      "source": "py_col_installments",
+      "target": "py_matrix_recon",
+      "type": "NoFilter"
+    },
+    {
+      "source": "py_slicer_payment_type",
+      "target": "py_table_exceptions",
+      "type": "NoFilter"
+    },
+    {
+      "source": "py_bar_type",
+      "target": "py_table_exceptions",
+      "type": "NoFilter"
+    },
+    {
+      "source": "py_col_installments",
+      "target": "py_table_exceptions",
+      "type": "NoFilter"
+    }
+  ]
+}

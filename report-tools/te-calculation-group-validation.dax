@@ -1,0 +1,263 @@
+﻿// Activity 2.08 - Validación de Time Calculation (ejecutar en la COPIA, con el grupo ya creado).
+// Devuelve 3 resultados: 1) resumen BRL/USD  2) exclusiones  3) detalle mensual.
+
+DEFINE
+    VAR Monthly = FILTER ( SUMMARIZE ( '`commercial` `gold` `dim_date`', '`commercial` `gold` `dim_date`'[year], '`commercial` `gold` `dim_date`'[month_number] ), NOT ISBLANK ( '`commercial` `gold` `dim_date`'[year] ) )
+    VAR Annual = FILTER ( VALUES ( '`commercial` `gold` `dim_date`'[year] ), NOT ISBLANK ( '`commercial` `gold` `dim_date`'[year] ) )
+    MEASURE _Measures[chk Merchandise Value] =
+        VAR EndDate = [Analysis End Date]
+        VAR Shown = FILTER ( VALUES ( '`commercial` `gold` `dim_date`'[date] ), '`commercial` `gold` `dim_date`'[date] <= EndDate )
+        VAR PriorDates =
+            SELECTCOLUMNS (
+                FILTER ( Shown, '`commercial` `gold` `dim_date`'[date] >= DATE ( 2018, 1, 1 ) ),
+                "d", EDATE ( '`commercial` `gold` `dim_date`'[date], -12 )
+            )
+        VAR PyExp = CALCULATE ( [Merchandise Value], REMOVEFILTERS ( '`commercial` `gold` `dim_date`' ), TREATAS ( PriorDates, '`commercial` `gold` `dim_date`'[date] ) )
+        VAR MinDay = MINX ( Shown, '`commercial` `gold` `dim_date`'[date] )
+        VAR MaxDay = MAXX ( Shown, '`commercial` `gold` `dim_date`'[date] )
+        VAR CurCapped = CALCULATE ( [Merchandise Value], KEEPFILTERS ( '`commercial` `gold` `dim_date`'[date] <= EndDate ) )
+        VAR YoyExp =
+            IF (
+                MinDay >= DATE ( 2018, 1, 1 ) && YEAR ( MinDay ) = YEAR ( MaxDay )
+                    && NOT ISBLANK ( CurCapped ) && NOT ISBLANK ( PyExp ),
+                DIVIDE ( CurCapped - PyExp, PyExp )
+            )
+        VAR Cur = [Merchandise Value]
+        VAR CurCG = CALCULATE ( [Merchandise Value], 'Time Calculation'[Time Calculation] = "Current" )
+        VAR PyCG = CALCULATE ( [Merchandise Value], 'Time Calculation'[Time Calculation] = "Previous Year" )
+        VAR YoyCG = CALCULATE ( [Merchandise Value], 'Time Calculation'[Time Calculation] = "YoY %" )
+        RETURN
+            IF ( ISBLANK ( Cur ) <> ISBLANK ( CurCG ) || ABS ( Cur - CurCG ) > 0.000001, 1 )
+                + IF ( ISBLANK ( PyExp ) <> ISBLANK ( PyCG ) || ABS ( PyExp - PyCG ) > 0.000001, 1 )
+                + IF ( ISBLANK ( YoyExp ) <> ISBLANK ( YoyCG ) || ABS ( YoyExp - YoyCG ) > 0.000001, 1 )
+                + IF ( ISBLANK ( [Merchandise Value PY] ) <> ISBLANK ( PyCG ) || ABS ( [Merchandise Value PY] - PyCG ) > 0.000001, 1 )
+                + IF ( ISBLANK ( [Merchandise Value YoY %] ) <> ISBLANK ( YoyCG ) || ABS ( [Merchandise Value YoY %] - YoyCG ) > 0.000001, 1 )
+    MEASURE _Measures[chk Freight Value] =
+        VAR EndDate = [Analysis End Date]
+        VAR Shown = FILTER ( VALUES ( '`commercial` `gold` `dim_date`'[date] ), '`commercial` `gold` `dim_date`'[date] <= EndDate )
+        VAR PriorDates =
+            SELECTCOLUMNS (
+                FILTER ( Shown, '`commercial` `gold` `dim_date`'[date] >= DATE ( 2018, 1, 1 ) ),
+                "d", EDATE ( '`commercial` `gold` `dim_date`'[date], -12 )
+            )
+        VAR PyExp = CALCULATE ( [Freight Value], REMOVEFILTERS ( '`commercial` `gold` `dim_date`' ), TREATAS ( PriorDates, '`commercial` `gold` `dim_date`'[date] ) )
+        VAR MinDay = MINX ( Shown, '`commercial` `gold` `dim_date`'[date] )
+        VAR MaxDay = MAXX ( Shown, '`commercial` `gold` `dim_date`'[date] )
+        VAR CurCapped = CALCULATE ( [Freight Value], KEEPFILTERS ( '`commercial` `gold` `dim_date`'[date] <= EndDate ) )
+        VAR YoyExp =
+            IF (
+                MinDay >= DATE ( 2018, 1, 1 ) && YEAR ( MinDay ) = YEAR ( MaxDay )
+                    && NOT ISBLANK ( CurCapped ) && NOT ISBLANK ( PyExp ),
+                DIVIDE ( CurCapped - PyExp, PyExp )
+            )
+        VAR Cur = [Freight Value]
+        VAR CurCG = CALCULATE ( [Freight Value], 'Time Calculation'[Time Calculation] = "Current" )
+        VAR PyCG = CALCULATE ( [Freight Value], 'Time Calculation'[Time Calculation] = "Previous Year" )
+        VAR YoyCG = CALCULATE ( [Freight Value], 'Time Calculation'[Time Calculation] = "YoY %" )
+        RETURN
+            IF ( ISBLANK ( Cur ) <> ISBLANK ( CurCG ) || ABS ( Cur - CurCG ) > 0.000001, 1 )
+                + IF ( ISBLANK ( PyExp ) <> ISBLANK ( PyCG ) || ABS ( PyExp - PyCG ) > 0.000001, 1 )
+                + IF ( ISBLANK ( YoyExp ) <> ISBLANK ( YoyCG ) || ABS ( YoyExp - YoyCG ) > 0.000001, 1 )
+    MEASURE _Measures[chk Total Item Value] =
+        VAR EndDate = [Analysis End Date]
+        VAR Shown = FILTER ( VALUES ( '`commercial` `gold` `dim_date`'[date] ), '`commercial` `gold` `dim_date`'[date] <= EndDate )
+        VAR PriorDates =
+            SELECTCOLUMNS (
+                FILTER ( Shown, '`commercial` `gold` `dim_date`'[date] >= DATE ( 2018, 1, 1 ) ),
+                "d", EDATE ( '`commercial` `gold` `dim_date`'[date], -12 )
+            )
+        VAR PyExp = CALCULATE ( [Total Item Value], REMOVEFILTERS ( '`commercial` `gold` `dim_date`' ), TREATAS ( PriorDates, '`commercial` `gold` `dim_date`'[date] ) )
+        VAR MinDay = MINX ( Shown, '`commercial` `gold` `dim_date`'[date] )
+        VAR MaxDay = MAXX ( Shown, '`commercial` `gold` `dim_date`'[date] )
+        VAR CurCapped = CALCULATE ( [Total Item Value], KEEPFILTERS ( '`commercial` `gold` `dim_date`'[date] <= EndDate ) )
+        VAR YoyExp =
+            IF (
+                MinDay >= DATE ( 2018, 1, 1 ) && YEAR ( MinDay ) = YEAR ( MaxDay )
+                    && NOT ISBLANK ( CurCapped ) && NOT ISBLANK ( PyExp ),
+                DIVIDE ( CurCapped - PyExp, PyExp )
+            )
+        VAR Cur = [Total Item Value]
+        VAR CurCG = CALCULATE ( [Total Item Value], 'Time Calculation'[Time Calculation] = "Current" )
+        VAR PyCG = CALCULATE ( [Total Item Value], 'Time Calculation'[Time Calculation] = "Previous Year" )
+        VAR YoyCG = CALCULATE ( [Total Item Value], 'Time Calculation'[Time Calculation] = "YoY %" )
+        RETURN
+            IF ( ISBLANK ( Cur ) <> ISBLANK ( CurCG ) || ABS ( Cur - CurCG ) > 0.000001, 1 )
+                + IF ( ISBLANK ( PyExp ) <> ISBLANK ( PyCG ) || ABS ( PyExp - PyCG ) > 0.000001, 1 )
+                + IF ( ISBLANK ( YoyExp ) <> ISBLANK ( YoyCG ) || ABS ( YoyExp - YoyCG ) > 0.000001, 1 )
+    MEASURE _Measures[chk Total Paid] =
+        VAR EndDate = [Analysis End Date]
+        VAR Shown = FILTER ( VALUES ( '`commercial` `gold` `dim_date`'[date] ), '`commercial` `gold` `dim_date`'[date] <= EndDate )
+        VAR PriorDates =
+            SELECTCOLUMNS (
+                FILTER ( Shown, '`commercial` `gold` `dim_date`'[date] >= DATE ( 2018, 1, 1 ) ),
+                "d", EDATE ( '`commercial` `gold` `dim_date`'[date], -12 )
+            )
+        VAR PyExp = CALCULATE ( [Total Paid], REMOVEFILTERS ( '`commercial` `gold` `dim_date`' ), TREATAS ( PriorDates, '`commercial` `gold` `dim_date`'[date] ) )
+        VAR MinDay = MINX ( Shown, '`commercial` `gold` `dim_date`'[date] )
+        VAR MaxDay = MAXX ( Shown, '`commercial` `gold` `dim_date`'[date] )
+        VAR CurCapped = CALCULATE ( [Total Paid], KEEPFILTERS ( '`commercial` `gold` `dim_date`'[date] <= EndDate ) )
+        VAR YoyExp =
+            IF (
+                MinDay >= DATE ( 2018, 1, 1 ) && YEAR ( MinDay ) = YEAR ( MaxDay )
+                    && NOT ISBLANK ( CurCapped ) && NOT ISBLANK ( PyExp ),
+                DIVIDE ( CurCapped - PyExp, PyExp )
+            )
+        VAR Cur = [Total Paid]
+        VAR CurCG = CALCULATE ( [Total Paid], 'Time Calculation'[Time Calculation] = "Current" )
+        VAR PyCG = CALCULATE ( [Total Paid], 'Time Calculation'[Time Calculation] = "Previous Year" )
+        VAR YoyCG = CALCULATE ( [Total Paid], 'Time Calculation'[Time Calculation] = "YoY %" )
+        RETURN
+            IF ( ISBLANK ( Cur ) <> ISBLANK ( CurCG ) || ABS ( Cur - CurCG ) > 0.000001, 1 )
+                + IF ( ISBLANK ( PyExp ) <> ISBLANK ( PyCG ) || ABS ( PyExp - PyCG ) > 0.000001, 1 )
+                + IF ( ISBLANK ( YoyExp ) <> ISBLANK ( YoyCG ) || ABS ( YoyExp - YoyCG ) > 0.000001, 1 )
+    MEASURE _Measures[chk Total Orders] =
+        VAR EndDate = [Analysis End Date]
+        VAR Shown = FILTER ( VALUES ( '`commercial` `gold` `dim_date`'[date] ), '`commercial` `gold` `dim_date`'[date] <= EndDate )
+        VAR PriorDates =
+            SELECTCOLUMNS (
+                FILTER ( Shown, '`commercial` `gold` `dim_date`'[date] >= DATE ( 2018, 1, 1 ) ),
+                "d", EDATE ( '`commercial` `gold` `dim_date`'[date], -12 )
+            )
+        VAR PyExp = CALCULATE ( [Total Orders], REMOVEFILTERS ( '`commercial` `gold` `dim_date`' ), TREATAS ( PriorDates, '`commercial` `gold` `dim_date`'[date] ) )
+        VAR MinDay = MINX ( Shown, '`commercial` `gold` `dim_date`'[date] )
+        VAR MaxDay = MAXX ( Shown, '`commercial` `gold` `dim_date`'[date] )
+        VAR CurCapped = CALCULATE ( [Total Orders], KEEPFILTERS ( '`commercial` `gold` `dim_date`'[date] <= EndDate ) )
+        VAR YoyExp =
+            IF (
+                MinDay >= DATE ( 2018, 1, 1 ) && YEAR ( MinDay ) = YEAR ( MaxDay )
+                    && NOT ISBLANK ( CurCapped ) && NOT ISBLANK ( PyExp ),
+                DIVIDE ( CurCapped - PyExp, PyExp )
+            )
+        VAR Cur = [Total Orders]
+        VAR CurCG = CALCULATE ( [Total Orders], 'Time Calculation'[Time Calculation] = "Current" )
+        VAR PyCG = CALCULATE ( [Total Orders], 'Time Calculation'[Time Calculation] = "Previous Year" )
+        VAR YoyCG = CALCULATE ( [Total Orders], 'Time Calculation'[Time Calculation] = "YoY %" )
+        RETURN
+            IF ( ISBLANK ( Cur ) <> ISBLANK ( CurCG ) || ABS ( Cur - CurCG ) > 0.000001, 1 )
+                + IF ( ISBLANK ( PyExp ) <> ISBLANK ( PyCG ) || ABS ( PyExp - PyCG ) > 0.000001, 1 )
+                + IF ( ISBLANK ( YoyExp ) <> ISBLANK ( YoyCG ) || ABS ( YoyExp - YoyCG ) > 0.000001, 1 )
+    MEASURE _Measures[chk Delivered Orders] =
+        VAR EndDate = [Analysis End Date]
+        VAR Shown = FILTER ( VALUES ( '`commercial` `gold` `dim_date`'[date] ), '`commercial` `gold` `dim_date`'[date] <= EndDate )
+        VAR PriorDates =
+            SELECTCOLUMNS (
+                FILTER ( Shown, '`commercial` `gold` `dim_date`'[date] >= DATE ( 2018, 1, 1 ) ),
+                "d", EDATE ( '`commercial` `gold` `dim_date`'[date], -12 )
+            )
+        VAR PyExp = CALCULATE ( [Delivered Orders], REMOVEFILTERS ( '`commercial` `gold` `dim_date`' ), TREATAS ( PriorDates, '`commercial` `gold` `dim_date`'[date] ) )
+        VAR MinDay = MINX ( Shown, '`commercial` `gold` `dim_date`'[date] )
+        VAR MaxDay = MAXX ( Shown, '`commercial` `gold` `dim_date`'[date] )
+        VAR CurCapped = CALCULATE ( [Delivered Orders], KEEPFILTERS ( '`commercial` `gold` `dim_date`'[date] <= EndDate ) )
+        VAR YoyExp =
+            IF (
+                MinDay >= DATE ( 2018, 1, 1 ) && YEAR ( MinDay ) = YEAR ( MaxDay )
+                    && NOT ISBLANK ( CurCapped ) && NOT ISBLANK ( PyExp ),
+                DIVIDE ( CurCapped - PyExp, PyExp )
+            )
+        VAR Cur = [Delivered Orders]
+        VAR CurCG = CALCULATE ( [Delivered Orders], 'Time Calculation'[Time Calculation] = "Current" )
+        VAR PyCG = CALCULATE ( [Delivered Orders], 'Time Calculation'[Time Calculation] = "Previous Year" )
+        VAR YoyCG = CALCULATE ( [Delivered Orders], 'Time Calculation'[Time Calculation] = "YoY %" )
+        RETURN
+            IF ( ISBLANK ( Cur ) <> ISBLANK ( CurCG ) || ABS ( Cur - CurCG ) > 0.000001, 1 )
+                + IF ( ISBLANK ( PyExp ) <> ISBLANK ( PyCG ) || ABS ( PyExp - PyCG ) > 0.000001, 1 )
+                + IF ( ISBLANK ( YoyExp ) <> ISBLANK ( YoyCG ) || ABS ( YoyExp - YoyCG ) > 0.000001, 1 )
+    MEASURE _Measures[chk Total Items] =
+        VAR EndDate = [Analysis End Date]
+        VAR Shown = FILTER ( VALUES ( '`commercial` `gold` `dim_date`'[date] ), '`commercial` `gold` `dim_date`'[date] <= EndDate )
+        VAR PriorDates =
+            SELECTCOLUMNS (
+                FILTER ( Shown, '`commercial` `gold` `dim_date`'[date] >= DATE ( 2018, 1, 1 ) ),
+                "d", EDATE ( '`commercial` `gold` `dim_date`'[date], -12 )
+            )
+        VAR PyExp = CALCULATE ( [Total Items], REMOVEFILTERS ( '`commercial` `gold` `dim_date`' ), TREATAS ( PriorDates, '`commercial` `gold` `dim_date`'[date] ) )
+        VAR MinDay = MINX ( Shown, '`commercial` `gold` `dim_date`'[date] )
+        VAR MaxDay = MAXX ( Shown, '`commercial` `gold` `dim_date`'[date] )
+        VAR CurCapped = CALCULATE ( [Total Items], KEEPFILTERS ( '`commercial` `gold` `dim_date`'[date] <= EndDate ) )
+        VAR YoyExp =
+            IF (
+                MinDay >= DATE ( 2018, 1, 1 ) && YEAR ( MinDay ) = YEAR ( MaxDay )
+                    && NOT ISBLANK ( CurCapped ) && NOT ISBLANK ( PyExp ),
+                DIVIDE ( CurCapped - PyExp, PyExp )
+            )
+        VAR Cur = [Total Items]
+        VAR CurCG = CALCULATE ( [Total Items], 'Time Calculation'[Time Calculation] = "Current" )
+        VAR PyCG = CALCULATE ( [Total Items], 'Time Calculation'[Time Calculation] = "Previous Year" )
+        VAR YoyCG = CALCULATE ( [Total Items], 'Time Calculation'[Time Calculation] = "YoY %" )
+        RETURN
+            IF ( ISBLANK ( Cur ) <> ISBLANK ( CurCG ) || ABS ( Cur - CurCG ) > 0.000001, 1 )
+                + IF ( ISBLANK ( PyExp ) <> ISBLANK ( PyCG ) || ABS ( PyExp - PyCG ) > 0.000001, 1 )
+                + IF ( ISBLANK ( YoyExp ) <> ISBLANK ( YoyCG ) || ABS ( YoyExp - YoyCG ) > 0.000001, 1 )
+    MEASURE _Measures[chk all] = [chk Merchandise Value] + [chk Freight Value] + [chk Total Item Value] + [chk Total Paid] + [chk Total Orders] + [chk Delivered Orders] + [chk Total Items]
+    MEASURE _Measures[has PY] = IF ( NOT ISBLANK ( CALCULATE ( [Merchandise Value], 'Time Calculation'[Time Calculation] = "Previous Year" ) ), 1 ) + IF ( NOT ISBLANK ( CALCULATE ( [Freight Value], 'Time Calculation'[Time Calculation] = "Previous Year" ) ), 1 ) + IF ( NOT ISBLANK ( CALCULATE ( [Total Item Value], 'Time Calculation'[Time Calculation] = "Previous Year" ) ), 1 ) + IF ( NOT ISBLANK ( CALCULATE ( [Total Paid], 'Time Calculation'[Time Calculation] = "Previous Year" ) ), 1 ) + IF ( NOT ISBLANK ( CALCULATE ( [Total Orders], 'Time Calculation'[Time Calculation] = "Previous Year" ) ), 1 ) + IF ( NOT ISBLANK ( CALCULATE ( [Delivered Orders], 'Time Calculation'[Time Calculation] = "Previous Year" ) ), 1 ) + IF ( NOT ISBLANK ( CALCULATE ( [Total Items], 'Time Calculation'[Time Calculation] = "Previous Year" ) ), 1 )
+    MEASURE _Measures[has YoY] = IF ( NOT ISBLANK ( CALCULATE ( [Merchandise Value], 'Time Calculation'[Time Calculation] = "YoY %" ) ), 1 ) + IF ( NOT ISBLANK ( CALCULATE ( [Freight Value], 'Time Calculation'[Time Calculation] = "YoY %" ) ), 1 ) + IF ( NOT ISBLANK ( CALCULATE ( [Total Item Value], 'Time Calculation'[Time Calculation] = "YoY %" ) ), 1 ) + IF ( NOT ISBLANK ( CALCULATE ( [Total Paid], 'Time Calculation'[Time Calculation] = "YoY %" ) ), 1 ) + IF ( NOT ISBLANK ( CALCULATE ( [Total Orders], 'Time Calculation'[Time Calculation] = "YoY %" ) ), 1 ) + IF ( NOT ISBLANK ( CALCULATE ( [Delivered Orders], 'Time Calculation'[Time Calculation] = "YoY %" ) ), 1 ) + IF ( NOT ISBLANK ( CALCULATE ( [Total Items], 'Time Calculation'[Time Calculation] = "YoY %" ) ), 1 )
+
+// 1) Resumen: diferencias debe ser 0 en las 6 filas.
+EVALUATE
+    UNION (
+        ROW (
+            "moneda", "BRL", "grano", "1 mensual", "periodos", COUNTROWS ( Monthly ),
+            "diferencias", CALCULATE ( SUMX ( Monthly, [chk all] ), Currency[Currency] = "BRL" ) + 0,
+            "celdas_con_PY", CALCULATE ( SUMX ( Monthly, [has PY] ), Currency[Currency] = "BRL" ) + 0,
+            "celdas_con_YoY", CALCULATE ( SUMX ( Monthly, [has YoY] ), Currency[Currency] = "BRL" ) + 0
+        ),
+        ROW (
+            "moneda", "BRL", "grano", "2 anual", "periodos", COUNTROWS ( Annual ),
+            "diferencias", CALCULATE ( SUMX ( Annual, [chk all] ), Currency[Currency] = "BRL" ) + 0,
+            "celdas_con_PY", CALCULATE ( SUMX ( Annual, [has PY] ), Currency[Currency] = "BRL" ) + 0,
+            "celdas_con_YoY", CALCULATE ( SUMX ( Annual, [has YoY] ), Currency[Currency] = "BRL" ) + 0
+        ),
+        ROW (
+            "moneda", "BRL", "grano", "3 total", "periodos", 1,
+            "diferencias", CALCULATE ( [chk all], Currency[Currency] = "BRL" ) + 0,
+            "celdas_con_PY", CALCULATE ( [has PY], Currency[Currency] = "BRL" ) + 0,
+            "celdas_con_YoY", CALCULATE ( [has YoY], Currency[Currency] = "BRL" ) + 0
+        ),
+        ROW (
+            "moneda", "USD", "grano", "1 mensual", "periodos", COUNTROWS ( Monthly ),
+            "diferencias", CALCULATE ( SUMX ( Monthly, [chk all] ), Currency[Currency] = "USD" ) + 0,
+            "celdas_con_PY", CALCULATE ( SUMX ( Monthly, [has PY] ), Currency[Currency] = "USD" ) + 0,
+            "celdas_con_YoY", CALCULATE ( SUMX ( Monthly, [has YoY] ), Currency[Currency] = "USD" ) + 0
+        ),
+        ROW (
+            "moneda", "USD", "grano", "2 anual", "periodos", COUNTROWS ( Annual ),
+            "diferencias", CALCULATE ( SUMX ( Annual, [chk all] ), Currency[Currency] = "USD" ) + 0,
+            "celdas_con_PY", CALCULATE ( SUMX ( Annual, [has PY] ), Currency[Currency] = "USD" ) + 0,
+            "celdas_con_YoY", CALCULATE ( SUMX ( Annual, [has YoY] ), Currency[Currency] = "USD" ) + 0
+        ),
+        ROW (
+            "moneda", "USD", "grano", "3 total", "periodos", 1,
+            "diferencias", CALCULATE ( [chk all], Currency[Currency] = "USD" ) + 0,
+            "celdas_con_PY", CALCULATE ( [has PY], Currency[Currency] = "USD" ) + 0,
+            "celdas_con_YoY", CALCULATE ( [has YoY], Currency[Currency] = "USD" ) + 0
+        )
+    )
+ORDER BY [moneda], [grano]
+
+// 2) Exclusiones, con USD y año 2018.
+EVALUATE
+    CALCULATETABLE (
+        ROW (
+            "AOV_PY (blanco)", CALCULATE ( [Average Order Value], 'Time Calculation'[Time Calculation] = "Previous Year" ),
+            "AOV_YoY (blanco)", CALCULATE ( [Average Order Value], 'Time Calculation'[Time Calculation] = "YoY %" ),
+            "PY_sobre_medida_PY (blanco)", CALCULATE ( [Merchandise Value PY], 'Time Calculation'[Time Calculation] = "Previous Year" ),
+            "Moneda_en_PY (USD)", CALCULATE ( [Selected Currency], 'Time Calculation'[Time Calculation] = "Previous Year" ),
+            "Moneda_en_YoY (USD)", CALCULATE ( [Selected Currency], 'Time Calculation'[Time Calculation] = "YoY %" ),
+            "Etiqueta_igual (TRUE)", CALCULATE ( [Comparable Period Label], 'Time Calculation'[Time Calculation] = "Previous Year" ) = [Comparable Period Label],
+            "Fecha_en_PY (blanco)", CALCULATE ( [Analysis End Date], 'Time Calculation'[Time Calculation] = "Previous Year" ),
+            "Fecha_en_YoY (blanco)", CALCULATE ( [Analysis End Date], 'Time Calculation'[Time Calculation] = "YoY %" ),
+            "Etiqueta_en_YoY (TRUE)", CALCULATE ( [Comparable Period Label], 'Time Calculation'[Time Calculation] = "YoY %" ) = [Comparable Period Label]
+        ),
+        '`commercial` `gold` `dim_date`'[year] = 2018,
+        TREATAS ( { "USD" }, Currency[Currency] )
+    )
+
+// 3) Detalle mensual 2017-2018 por moneda e item, para inspección.
+EVALUATE
+    SUMMARIZECOLUMNS (
+        '`commercial` `gold` `dim_date`'[year], '`commercial` `gold` `dim_date`'[month_number], Currency[Currency], 'Time Calculation'[Time Calculation],
+        TREATAS ( { 2017, 2018 }, '`commercial` `gold` `dim_date`'[year] ),
+        "Merchandise Value", [Merchandise Value],
+        "Total Orders", [Total Orders]
+    )
+ORDER BY '`commercial` `gold` `dim_date`'[year], '`commercial` `gold` `dim_date`'[month_number], Currency[Currency], 'Time Calculation'[Time Calculation]

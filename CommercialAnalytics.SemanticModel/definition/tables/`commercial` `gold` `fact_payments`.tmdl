@@ -1,0 +1,168 @@
+/// Un registro por pago (order_id + payment_sequential).
+table '`commercial` `gold` `fact_payments`'
+	lineageTag: b295ece0-df76-4589-9c4d-d22e33e4a1d3
+
+	column purchase_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 70392dec-25c9-4650-8cea-134c1193178a
+		summarizeBy: none
+		sourceColumn: purchase_date_key
+
+		annotation SummarizationSetBy = User
+
+	column order_id
+		dataType: string
+		isHidden
+		lineageTag: f44717be-8894-400b-8764-5da19fb8f7ad
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_sequential
+		dataType: int64
+		formatString: 0
+		lineageTag: d1f21862-1b5e-4b71-bf08-125d874b0eba
+		summarizeBy: none
+		sourceColumn: payment_sequential
+
+		annotation SummarizationSetBy = User
+
+	column payment_type
+		dataType: string
+		lineageTag: e81d8e5d-72fe-454b-91ba-a6ecef80466e
+		summarizeBy: none
+		sourceColumn: payment_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_installments
+		dataType: int64
+		formatString: 0
+		lineageTag: e6a87112-671e-4dc8-9134-17698ba06cff
+		summarizeBy: none
+		sourceColumn: payment_installments
+
+		annotation SummarizationSetBy = User
+
+	column payment_value_brl
+		dataType: double
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 13234311-9f3f-41f1-baaf-a54e81d65c41
+		summarizeBy: none
+		sourceColumn: payment_value_brl
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column dq_zero_installments
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 98ba9297-af1c-42e4-9c86-09291b64173c
+		summarizeBy: none
+		sourceColumn: dq_zero_installments
+
+		annotation SummarizationSetBy = Automatic
+
+	column dq_undefined_payment_type
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: b2ba4d3d-fd09-451f-a69f-dfd441e886ea
+		summarizeBy: none
+		sourceColumn: dq_undefined_payment_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_zero_payment
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 0d3a1538-31d4-4de4-806d-dad0d1bb05a4
+		summarizeBy: none
+		sourceColumn: is_zero_payment
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: string
+		isHidden
+		lineageTag: 7ea104c6-07c3-4ef1-ba1f-2b790232d1f0
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_status
+		dataType: string
+		isHidden
+		lineageTag: e6fb26fe-4837-4e31-8f57-944163a37684
+		summarizeBy: none
+		sourceColumn: order_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column fx_rate
+		dataType: double
+		lineageTag: 53285a92-7dd6-4dd0-a825-08bb39314a6f
+		summarizeBy: none
+		sourceColumn: fx_rate
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fx_rate_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 11b188cc-1d1b-4e64-b98f-ac03d8d8de02
+		summarizeBy: none
+		sourceColumn: fx_rate_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column fx_is_carried_forward
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 139fb737-21ea-468c-9cad-9cbe1fee2708
+		summarizeBy: none
+		sourceColumn: fx_is_carried_forward
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_value_usd
+		dataType: double
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 4a06fd55-71dd-4de1-8fe6-5b63db4e27b1
+		summarizeBy: none
+		sourceColumn: payment_value_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column payment_count
+		dataType: int64
+		formatString: 0
+		lineageTag: ec2a7a2c-2a8c-4146-8dae-740002d3bae7
+		summarizeBy: none
+		sourceColumn: payment_count
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '`commercial` `gold` `fact_payments`' = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog="commercial", Database="gold", QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    fact_payments_gold_commercial_Table = Source{[Item="fact_payments",Schema="gold",Catalog="commercial",Kind="Table"]}[Data]
+				in
+				    fact_payments_gold_commercial_Table
+
+	annotation PBI_ResultType = Table
+

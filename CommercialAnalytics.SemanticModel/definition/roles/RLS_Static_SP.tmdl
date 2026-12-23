@@ -1,0 +1,15 @@
+/// Prueba estática: solo clientes del estado SP.
+role RLS_Static_SP
+	modelPermission: read
+
+	tablePermission '`commercial` `gold` `dim_customer`' = '`commercial` `gold` `dim_customer`'[customer_state] = "SP"
+
+	tablePermission dim_order =
+			dim_order[customer_id]
+			    IN CALCULATETABLE (
+			        VALUES ( '`commercial` `gold` `dim_customer`'[customer_id] ),
+			        '`commercial` `gold` `dim_customer`'[customer_state] = "SP"
+			    )
+
+	tablePermission security_user_state = FALSE ()
+

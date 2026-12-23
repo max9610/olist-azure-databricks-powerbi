@@ -1,0 +1,101 @@
+/// Clientes por customer_id; customer_unique_id identifica al comprador real.
+table '`commercial` `gold` `dim_customer`'
+	lineageTag: 71680fb7-a90d-49af-bc8d-615fabfd2391
+
+	column customer_zip_code_prefix
+		dataType: string
+		lineageTag: 44152c56-b918-455f-994a-94798a6d2fa5
+		summarizeBy: none
+		sourceColumn: customer_zip_code_prefix
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_state
+		dataType: string
+		lineageTag: 542a4264-3bd9-430c-845c-f51b0ac9de7d
+		summarizeBy: none
+		sourceColumn: customer_state
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: string
+		isHidden
+		lineageTag: 1c1d990a-9565-4083-bba3-8e21625dcc13
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_unique_id
+		dataType: string
+		lineageTag: 74830424-3a5c-4085-b4b6-bb2bd3e4af90
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_city
+		dataType: string
+		lineageTag: 3fd6d81a-499c-4efe-be82-3099aff91dd2
+		summarizeBy: none
+		sourceColumn: customer_city
+
+		annotation SummarizationSetBy = Automatic
+
+	column geo_key
+		dataType: string
+		isHidden
+		lineageTag: b8f9e97d-ceb7-40de-b310-1e58773b4c60
+		summarizeBy: none
+		sourceColumn: geo_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_latitude
+		dataType: double
+		lineageTag: c222c5f8-aef4-4dce-addb-e869314e0f1e
+		summarizeBy: none
+		sourceColumn: customer_latitude
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column customer_longitude
+		dataType: double
+		lineageTag: 1d8422e6-6561-47e3-912d-3ea8f66c2045
+		summarizeBy: none
+		sourceColumn: customer_longitude
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column geo_quality_status
+		dataType: string
+		lineageTag: c9ab041c-d720-401a-a070-2eb2c789747a
+		summarizeBy: none
+		sourceColumn: geo_quality_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column geolocation_status
+		dataType: string
+		lineageTag: 79ed3cd3-9c62-455c-b4ed-466334b00229
+		summarizeBy: none
+		sourceColumn: geolocation_status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '`commercial` `gold` `dim_customer`' = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog="commercial", Database="gold", QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    dim_customer_gold_commercial_Table = Source{[Item="dim_customer",Schema="gold",Catalog="commercial",Kind="Table"]}[Data]
+				in
+				    dim_customer_gold_commercial_Table
+
+	annotation PBI_ResultType = Table
+

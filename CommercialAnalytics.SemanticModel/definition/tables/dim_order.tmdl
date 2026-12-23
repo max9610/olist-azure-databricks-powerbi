@@ -1,0 +1,36 @@
+/// Dimensión de pedido: una fila por order_id, derivada de fact_orders.
+table dim_order
+	lineageTag: b0cbe3ef-6916-4686-a8a9-63569a505ce8
+
+	column order_id
+		lineageTag: 7187d589-5fea-43e9-9810-b86bf811b490
+		isNameInferred
+		sourceColumn: [order_id]
+
+	column customer_id
+		isHidden
+		lineageTag: fc3c2936-1165-45cf-9574-5f8bf27068ac
+		isNameInferred
+		sourceColumn: [customer_id]
+
+	column order_status
+		lineageTag: f17cc1de-72a4-4b70-900c-cfe31273a73b
+		isNameInferred
+		sourceColumn: [order_status]
+
+	column reconciliation_status
+		lineageTag: c64b8a51-5cce-4f24-811c-7734e3676a7a
+		isNameInferred
+		sourceColumn: [reconciliation_status]
+
+	partition dim_order = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS(
+				    '`commercial` `gold` `fact_orders`',
+				    "order_id", '`commercial` `gold` `fact_orders`'[order_id],
+				    "customer_id", '`commercial` `gold` `fact_orders`'[customer_id],
+				    "order_status", '`commercial` `gold` `fact_orders`'[order_status],
+				    "reconciliation_status", '`commercial` `gold` `fact_orders`'[reconciliation_status]
+				)
+

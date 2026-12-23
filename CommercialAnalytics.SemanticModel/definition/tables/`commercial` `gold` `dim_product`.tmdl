@@ -1,0 +1,114 @@
+/// Productos. Una fila por product_id.
+table '`commercial` `gold` `dim_product`'
+	lineageTag: 24d946c4-4797-4cd5-8403-af4b890e77aa
+
+	column product_category_name
+		dataType: string
+		lineageTag: 69a31516-3bcc-4bd7-872d-e6c370003bd6
+		summarizeBy: none
+		sourceColumn: product_category_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: fdfe3c52-6758-4175-ab13-01709d6694fd
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name_length
+		dataType: int64
+		formatString: 0
+		lineageTag: eee49f15-63cd-4ac2-854f-338575fd176f
+		summarizeBy: none
+		sourceColumn: product_name_length
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_description_length
+		dataType: int64
+		formatString: 0
+		lineageTag: ee2b1db7-283d-471c-b970-e1476c3af790
+		summarizeBy: none
+		sourceColumn: product_description_length
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_photos_qty
+		dataType: int64
+		formatString: 0
+		lineageTag: d555287e-f721-4517-b6e8-0f3eb384b1ce
+		summarizeBy: none
+		sourceColumn: product_photos_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_weight_g
+		dataType: double
+		lineageTag: 396d4c2a-d2da-4eb7-abff-71d07ac152cb
+		summarizeBy: none
+		sourceColumn: product_weight_g
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column product_length_cm
+		dataType: double
+		lineageTag: 6a6f6d59-3e77-4556-94ab-103ebf9c0fe7
+		summarizeBy: none
+		sourceColumn: product_length_cm
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column product_height_cm
+		dataType: double
+		lineageTag: b0d6562b-7daa-4750-8609-e872b63b66a0
+		summarizeBy: none
+		sourceColumn: product_height_cm
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column product_width_cm
+		dataType: double
+		lineageTag: 34cbfc92-b691-4c50-b081-1ccc32bbaeef
+		summarizeBy: none
+		sourceColumn: product_width_cm
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column product_category_name_english
+		dataType: string
+		lineageTag: b9014e43-13e5-4104-b330-7e19a4043f46
+		summarizeBy: none
+		sourceColumn: product_category_name_english
+
+		annotation SummarizationSetBy = Automatic
+
+	column translation_source
+		dataType: string
+		lineageTag: bfedc811-d4be-4281-b581-b0e598e28a52
+		summarizeBy: none
+		sourceColumn: translation_source
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '`commercial` `gold` `dim_product`' = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog="commercial", Database="gold", QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    dim_product_gold_commercial_Table = Source{[Item="dim_product",Schema="gold",Catalog="commercial",Kind="Table"]}[Data]
+				in
+				    dim_product_gold_commercial_Table
+
+	annotation PBI_ResultType = Table
+

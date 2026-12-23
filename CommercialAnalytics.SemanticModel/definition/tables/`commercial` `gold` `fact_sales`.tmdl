@@ -1,0 +1,228 @@
+/// Un registro por ítem vendido (order_id + order_item_id).
+table '`commercial` `gold` `fact_sales`'
+	lineageTag: 725393e0-76f0-4e82-9e25-76ecee8ff46d
+
+	column purchase_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 36ff1ad1-4577-40ed-9462-ce21287e88de
+		summarizeBy: none
+		sourceColumn: purchase_date_key
+
+		annotation SummarizationSetBy = User
+
+	column order_id
+		dataType: string
+		isHidden
+		lineageTag: d337135d-fc95-40c5-9544-6f34fb825dc5
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_item_id
+		dataType: int64
+		formatString: 0
+		lineageTag: aa138e8e-6b6f-4a1a-bd78-33ee4a58a53d
+		summarizeBy: none
+		sourceColumn: order_item_id
+
+		annotation SummarizationSetBy = User
+
+	column product_id
+		dataType: string
+		isHidden
+		lineageTag: d0a38b09-033d-46c5-9728-1619ad8d0c8b
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_id
+		dataType: string
+		isHidden
+		lineageTag: b0801e8d-55cc-4b94-a6af-2301104019a3
+		summarizeBy: none
+		sourceColumn: seller_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column shipping_limit_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 0202b3f2-0447-4b10-b72e-5136b0d6f4bd
+		summarizeBy: none
+		sourceColumn: shipping_limit_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column price_brl
+		dataType: double
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: c6c52184-effb-4063-92e0-e8e8dc274016
+		summarizeBy: none
+		sourceColumn: price_brl
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column freight_value_brl
+		dataType: double
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 067154b0-6738-441a-8a58-31baba4fa43f
+		summarizeBy: none
+		sourceColumn: freight_value_brl
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column customer_id
+		dataType: string
+		isHidden
+		lineageTag: cc315a4d-ca73-4849-aff0-a7b92c99b62d
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_status
+		dataType: string
+		isHidden
+		lineageTag: 4b1f74c3-b35e-4aea-9e11-2cd9027a0a9b
+		summarizeBy: none
+		sourceColumn: order_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_purchase_timestamp
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: eaab342d-4a0f-4c05-bd22-f7d12cf89d44
+		summarizeBy: none
+		sourceColumn: order_purchase_timestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column shipping_limit_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 34f53b1e-c79e-4c33-a9cd-313aa58f2f00
+		summarizeBy: none
+		sourceColumn: shipping_limit_date_key
+
+		annotation SummarizationSetBy = User
+
+	column fx_rate
+		dataType: double
+		lineageTag: 00a87d62-58ef-4e3e-9757-2ac4731e20eb
+		summarizeBy: none
+		sourceColumn: fx_rate
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fx_rate_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ac25ece3-9305-4c86-a854-c7cdf4b739c8
+		summarizeBy: none
+		sourceColumn: fx_rate_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column fx_is_carried_forward
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: ecdef506-c142-4ca7-92ea-2274e415f1a8
+		summarizeBy: none
+		sourceColumn: fx_is_carried_forward
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_total_brl
+		dataType: double
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: c1a2c91e-644e-4982-90ea-579d66eb2ea8
+		summarizeBy: none
+		sourceColumn: item_total_brl
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column item_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 07878d2d-8b76-4e77-b5c5-e74ca958e2cd
+		summarizeBy: none
+		sourceColumn: item_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column price_usd
+		dataType: double
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 5c6131cc-056e-4fa7-8818-cecf9cc847e4
+		summarizeBy: none
+		sourceColumn: price_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column freight_value_usd
+		dataType: double
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 1a66035c-75ad-45ce-8847-6085259acb46
+		summarizeBy: none
+		sourceColumn: freight_value_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column item_total_usd
+		dataType: double
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 76dc9026-058c-4992-9801-b38a78306c09
+		summarizeBy: none
+		sourceColumn: item_total_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column dq_shipping_limit_after_2018
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 7caf07e8-e400-4de1-8d25-464f84e814cc
+		summarizeBy: none
+		sourceColumn: dq_shipping_limit_after_2018
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '`commercial` `gold` `fact_sales`' = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog="commercial", Database="gold", QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    fact_sales_gold_commercial_Table = Source{[Item="fact_sales",Schema="gold",Catalog="commercial",Kind="Table"]}[Data]
+				in
+				    fact_sales_gold_commercial_Table
+
+	annotation PBI_ResultType = Table
+

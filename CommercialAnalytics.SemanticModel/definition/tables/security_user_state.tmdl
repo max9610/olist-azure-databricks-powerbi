@@ -1,0 +1,25 @@
+/// Permisos de RLS: usuario y estado del cliente autorizado.
+table security_user_state
+	isHidden
+
+	column user_principal_name
+		isNameInferred
+		sourceColumn: [user_principal_name]
+
+	column customer_state
+		isNameInferred
+		sourceColumn: [customer_state]
+
+	partition security_user_state = calculated
+		source =
+				DATATABLE (
+				    "user_principal_name", STRING,
+				    "customer_state", STRING,
+				    {
+				        { "gerente.usa@example.com", "SP" },
+				        { "gerente.europa@example.com", "RJ" },
+				        { "gerente.europa@example.com", "MG" },
+				        { "gerente.canada@example.com", "PR" }
+				    }
+				)
+

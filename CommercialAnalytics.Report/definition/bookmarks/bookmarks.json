@@ -1,0 +1,56 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
+  "items": [
+    {
+      "name": "bmResetExecutiveOverview"
+    },
+    {
+      "name": "bmResetSalesMix"
+    },
+    {
+      "name": "bmResetFulfillment"
+    },
+    {
+      "name": "bmResetCustomers"
+    },
+    {
+      "name": "bmResetPayments"
+    },
+    {
+      "name": "bmViewPayments"
+    },
+    {
+      "name": "bmViewReconciliation"
+    },
+    {
+      "name": "bmRangeExecutiveOverview"
+    },
+    {
+      "name": "bmPeriodExecutiveOverview"
+    },
+    {
+      "name": "bmRangeSalesMix"
+    },
+    {
+      "name": "bmPeriodSalesMix"
+    },
+    {
+      "name": "bmRangeFulfillment"
+    },
+    {
+      "name": "bmPeriodFulfillment"
+    },
+    {
+      "name": "bmRangeCustomers"
+    },
+    {
+      "name": "bmPeriodCustomers"
+    },
+    {
+      "name": "bmRangePayments"
+    },
+    {
+      "name": "bmPeriodPayments"
+    }
+  ]
+}

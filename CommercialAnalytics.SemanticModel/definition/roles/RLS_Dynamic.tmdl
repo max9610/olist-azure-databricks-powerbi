@@ -1,0 +1,30 @@
+/// Estados según security_user_state y USERPRINCIPALNAME ().
+role RLS_Dynamic
+	modelPermission: read
+
+	tablePermission '`commercial` `gold` `dim_customer`' =
+			VAR CurrentUser = USERPRINCIPALNAME ()
+			RETURN
+			    '`commercial` `gold` `dim_customer`'[customer_state]
+			        IN CALCULATETABLE (
+			            VALUES ( security_user_state[customer_state] ),
+			            security_user_state[user_principal_name] = CurrentUser
+			        )
+
+	tablePermission dim_order =
+			VAR CurrentUser = USERPRINCIPALNAME ()
+			VAR AllowedStates =
+			    CALCULATETABLE (
+			        VALUES ( security_user_state[customer_state] ),
+			        security_user_state[user_principal_name] = CurrentUser
+			    )
+			VAR AllowedCustomers =
+			    CALCULATETABLE (
+			        VALUES ( '`commercial` `gold` `dim_customer`'[customer_id] ),
+			        TREATAS ( AllowedStates, '`commercial` `gold` `dim_customer`'[customer_state] )
+			    )
+			RETURN
+			    dim_order[customer_id] IN AllowedCustomers
+
+	tablePermission security_user_state = security_user_state[user_principal_name] = USERPRINCIPALNAME ()
+

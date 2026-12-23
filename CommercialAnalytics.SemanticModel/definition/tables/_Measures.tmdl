@@ -1,0 +1,1054 @@
+/// Tabla exclusiva de medidas del modelo Commercial Analytics.
+table _Measures
+	lineageTag: d6a4b80c-0c2c-40eb-9564-9fae4639dd96
+
+	/// Valor de mercancía (precio de los ítems) en BRL. Fuente: fact_sales[price_brl]. Incluye todos los estados de pedido.
+	measure 'Merchandise Value BRL' = SUM ( '`commercial` `gold` `fact_sales`'[price_brl] )
+		formatString: "R$" #,##0.00
+		displayFolder: Sales
+		lineageTag: 33173a49-a20b-441d-817a-490129900bb5
+
+	/// Valor de mercancía en USD, convertido en Gold con el tipo de cambio de la fecha de compra. Fuente: fact_sales[price_usd].
+	measure 'Merchandise Value USD' = SUM ( '`commercial` `gold` `fact_sales`'[price_usd] )
+		formatString: "US$" #,##0.00
+		displayFolder: Sales
+		lineageTag: 856a4015-133f-4b74-99d1-cbdca73b0124
+
+	/// Valor de flete de los ítems en BRL. Fuente: fact_sales[freight_value_brl].
+	measure 'Freight Value BRL' = SUM ( '`commercial` `gold` `fact_sales`'[freight_value_brl] )
+		formatString: "R$" #,##0.00
+		displayFolder: Sales
+		lineageTag: 3794fb6d-746a-40cf-8fb0-569604e32146
+
+	/// Valor de flete de los ítems en USD. Fuente: fact_sales[freight_value_usd].
+	measure 'Freight Value USD' = SUM ( '`commercial` `gold` `fact_sales`'[freight_value_usd] )
+		formatString: "US$" #,##0.00
+		displayFolder: Sales
+		lineageTag: c68404b6-086c-48ed-a9a9-23dc3795ffa5
+
+	/// Mercancía + flete en BRL. Fuente: fact_sales[item_total_brl].
+	measure 'Total Item Value BRL' = SUM ( '`commercial` `gold` `fact_sales`'[item_total_brl] )
+		formatString: "R$" #,##0.00
+		displayFolder: Sales
+		lineageTag: 18922d3e-daa4-4112-9fd1-92626252c1a6
+
+	/// Mercancía + flete en USD. Fuente: fact_sales[item_total_usd].
+	measure 'Total Item Value USD' = SUM ( '`commercial` `gold` `fact_sales`'[item_total_usd] )
+		formatString: "US$" #,##0.00
+		displayFolder: Sales
+		lineageTag: 37b7e79f-3599-4747-bb26-6d18673fa210
+
+	/// Número de ítems vendidos (filas de fact_sales; grano order_id + order_item_id).
+	measure 'Total Items' = COUNTROWS ( '`commercial` `gold` `fact_sales`' )
+		formatString: #,##0
+		displayFolder: Sales
+		lineageTag: 19afb0d2-56c6-41d0-a454-e0d51c054a9f
+
+	/// Pedidos distintos que tienen al menos un ítem en fact_sales. No equivale a Total Orders: excluye pedidos sin ítems.
+	measure 'Orders with Items' = DISTINCTCOUNT ( '`commercial` `gold` `fact_sales`'[order_id] )
+		formatString: #,##0
+		displayFolder: Sales
+		lineageTag: 15a74c2c-93bb-4d4c-9c65-865b3af44a37
+
+	/// Total de pedidos (filas de fact_orders, una por order_id), en todos los estados.
+	measure 'Total Orders' = COUNTROWS ( '`commercial` `gold` `fact_orders`' )
+		formatString: #,##0
+		displayFolder: Orders
+		lineageTag: 5e982bdf-883c-46b4-ace5-428daafde57c
+
+	/// Pedidos con order_status = "delivered". Respeta los filtros de estado existentes (KEEPFILTERS).
+	measure 'Delivered Orders' =
+			CALCULATE (
+			    [Total Orders],
+			    KEEPFILTERS ( dim_order[order_status] = "delivered" )
+			)
+		formatString: #,##0
+		displayFolder: Orders
+		lineageTag: 71bf7c76-7e31-4ceb-8367-70e19a83df43
+
+	/// Pedidos con order_status = "canceled". Respeta los filtros de estado existentes (KEEPFILTERS).
+	measure 'Canceled Orders' =
+			CALCULATE (
+			    [Total Orders],
+			    KEEPFILTERS ( dim_order[order_status] = "canceled" )
+			)
+		formatString: #,##0
+		displayFolder: Orders
+		lineageTag: 3894696d-ed91-4114-92a9-d5e45f572b85
+
+	/// Valor medio por pedido en BRL = Total Item Value BRL / Orders with Items. Numerador y denominador provienen de fact_sales (mismo conjunto de pedidos).
+	measure 'Average Order Value BRL' = DIVIDE ( [Total Item Value BRL], [Orders with Items] )
+		formatString: "R$" #,##0.00
+		displayFolder: Orders
+		lineageTag: 0ad7d096-3c18-414c-a2a6-ef37f76bec93
+
+	/// Valor medio por pedido en USD = Total Item Value USD / Orders with Items (mismo conjunto de pedidos de fact_sales).
+	measure 'Average Order Value USD' = DIVIDE ( [Total Item Value USD], [Orders with Items] )
+		formatString: "US$" #,##0.00
+		displayFolder: Orders
+		lineageTag: e349e2ca-54be-4c74-9e7f-db685335d326
+
+	/// Importe pagado en BRL. Fuente: fact_payments[payment_value_brl]. Incluye todos los estados.
+	measure 'Total Paid BRL' = SUM ( '`commercial` `gold` `fact_payments`'[payment_value_brl] )
+		formatString: "R$" #,##0.00
+		displayFolder: Payments
+		lineageTag: 35c06ce4-2241-46a2-87f0-788c49736101
+
+	/// Importe pagado en USD. Fuente: fact_payments[payment_value_usd].
+	measure 'Total Paid USD' = SUM ( '`commercial` `gold` `fact_payments`'[payment_value_usd] )
+		formatString: "US$" #,##0.00
+		displayFolder: Payments
+		lineageTag: 3b5c6c5a-ac86-48d6-b231-f0c9ee7677ef
+
+	/// Número de registros de pago (filas de fact_payments; grano order_id + payment_sequential).
+	measure 'Total Payment Records' = COUNTROWS ( '`commercial` `gold` `fact_payments`' )
+		formatString: #,##0
+		displayFolder: Payments
+		lineageTag: d5ba7b05-d418-4073-94e6-b72ff0af477b
+
+	/// Compradores reales distintos (customer_unique_id) con pedidos en el contexto. El filtro de fact_orders se traslada a dim_customer mediante la tabla expandida.
+	measure 'Unique Buyers' =
+			CALCULATE (
+			    DISTINCTCOUNT ( '`commercial` `gold` `dim_customer`'[customer_unique_id] ),
+			    '`commercial` `gold` `fact_orders`'
+			)
+		formatString: #,##0
+		displayFolder: Customer Analytics
+		lineageTag: 23d66c55-d923-478a-bba7-5b21b1a74b85
+
+	/// Días medios de compra a entrega. Solo entregas válidas: order_status = delivered, con fecha real de entrega y fecha estimada.
+	measure 'Average Delivery Days' =
+			VAR ValidDeliveries =
+			    FILTER (
+			        '`commercial` `gold` `fact_orders`',
+			        '`commercial` `gold` `fact_orders`'[order_status] = "delivered"
+			            && NOT ISBLANK ( '`commercial` `gold` `fact_orders`'[order_delivered_customer_date] )
+			            && NOT ISBLANK ( '`commercial` `gold` `fact_orders`'[order_estimated_delivery_date] )
+			    )
+			RETURN
+			    AVERAGEX ( ValidDeliveries, '`commercial` `gold` `fact_orders`'[delivery_days] )
+		formatString: #,##0.0
+		displayFolder: Fulfillment & CX
+		lineageTag: 1d9cf460-089a-4be3-a476-ea7f43017e0c
+
+	/// Diferencia media entre entrega real y estimada (negativo = antes de lo estimado). Solo entregas válidas.
+	measure 'Average Delivery Delay Days' =
+			VAR ValidDeliveries =
+			    FILTER (
+			        '`commercial` `gold` `fact_orders`',
+			        '`commercial` `gold` `fact_orders`'[order_status] = "delivered"
+			            && NOT ISBLANK ( '`commercial` `gold` `fact_orders`'[order_delivered_customer_date] )
+			            && NOT ISBLANK ( '`commercial` `gold` `fact_orders`'[order_estimated_delivery_date] )
+			    )
+			RETURN
+			    AVERAGEX ( ValidDeliveries, '`commercial` `gold` `fact_orders`'[delivery_delay_days] )
+		formatString: #,##0.0
+		displayFolder: Fulfillment & CX
+		lineageTag: e97a9ef5-759b-4523-8148-8ea2a42ed948
+
+	/// % de entregas válidas posteriores a la fecha estimada. 0% si ninguna llegó tarde; en blanco si no hay entregas válidas.
+	measure 'Late Delivery Rate' =
+			VAR ValidDeliveries =
+			    FILTER (
+			        '`commercial` `gold` `fact_orders`',
+			        '`commercial` `gold` `fact_orders`'[order_status] = "delivered"
+			            && NOT ISBLANK ( '`commercial` `gold` `fact_orders`'[order_delivered_customer_date] )
+			            && NOT ISBLANK ( '`commercial` `gold` `fact_orders`'[order_estimated_delivery_date] )
+			    )
+			VAR Deliveries = COUNTROWS ( ValidDeliveries )
+			VAR LateDeliveries =
+			    COUNTROWS ( FILTER ( ValidDeliveries, '`commercial` `gold` `fact_orders`'[is_late_delivery] = TRUE () ) )
+			RETURN
+			    IF ( Deliveries > 0, DIVIDE ( LateDeliveries, Deliveries ) + 0 )
+		formatString: 0.00%
+		displayFolder: Fulfillment & CX
+		lineageTag: 333a52d3-f4a0-486e-9abc-dd63b8ff1a86
+
+	/// % de entregas válidas en o antes de la fecha estimada. 0% si ninguna llegó a tiempo; en blanco si no hay entregas válidas.
+	measure 'On-Time Delivery Rate' =
+			VAR ValidDeliveries =
+			    FILTER (
+			        '`commercial` `gold` `fact_orders`',
+			        '`commercial` `gold` `fact_orders`'[order_status] = "delivered"
+			            && NOT ISBLANK ( '`commercial` `gold` `fact_orders`'[order_delivered_customer_date] )
+			            && NOT ISBLANK ( '`commercial` `gold` `fact_orders`'[order_estimated_delivery_date] )
+			    )
+			VAR Deliveries = COUNTROWS ( ValidDeliveries )
+			VAR OnTimeDeliveries =
+			    COUNTROWS ( FILTER ( ValidDeliveries, '`commercial` `gold` `fact_orders`'[is_late_delivery] = FALSE () ) )
+			RETURN
+			    IF ( Deliveries > 0, DIVIDE ( OnTimeDeliveries, Deliveries ) + 0 )
+		formatString: 0.00%
+		displayFolder: Fulfillment & CX
+		lineageTag: 39ea6236-e956-40ae-9b22-b5a5038b1400
+
+	/// Número de reseñas (filas de fact_reviews). review_id no es único, por eso se usa COUNTROWS.
+	measure 'Total Reviews' = COUNTROWS ( '`commercial` `gold` `fact_reviews`' )
+		formatString: #,##0
+		displayFolder: Reviews
+		lineageTag: 1ab56734-7cd7-4ee6-a02b-5e2beddce2dd
+
+	/// Puntuación media de las reseñas (escala 1 a 5).
+	measure 'Average Review Score' = AVERAGE ( '`commercial` `gold` `fact_reviews`'[review_score] )
+		formatString: 0.00
+		displayFolder: Reviews
+		lineageTag: dbb4eaa8-8d61-48e9-8148-17db2a12cae8
+
+	/// Reseñas con review_score_group = "positive" (scores 4 y 5).
+	measure 'Positive Reviews' =
+			CALCULATE (
+			    [Total Reviews],
+			    KEEPFILTERS ( '`commercial` `gold` `fact_reviews`'[review_score_group] = "positive" )
+			)
+		formatString: #,##0
+		displayFolder: Reviews
+		lineageTag: 70850268-0c85-4890-a2f1-687c8f4fc4ea
+
+	/// Positive Reviews / Total Reviews. 0% si hay reseñas y ninguna es positiva; en blanco si no hay reseñas.
+	measure 'Positive Review Rate' =
+			VAR Reviews = [Total Reviews]
+			RETURN
+			    IF ( Reviews > 0, DIVIDE ( [Positive Reviews], Reviews ) + 0 )
+		formatString: 0.00%
+		displayFolder: Reviews
+		lineageTag: 8bcb4e97-d7b2-4689-af21-6df3a86146ce
+
+	/// Reseñas negativas (scores 1 y 2) / Total Reviews. 0% si hay reseñas y ninguna es negativa; en blanco si no hay reseñas.
+	measure 'Negative Review Rate' =
+			VAR Reviews = [Total Reviews]
+			VAR NegativeReviews =
+			    CALCULATE (
+			        [Total Reviews],
+			        KEEPFILTERS ( '`commercial` `gold` `fact_reviews`'[review_score_group] = "negative" )
+			    )
+			RETURN
+			    IF ( Reviews > 0, DIVIDE ( NegativeReviews, Reviews ) + 0 )
+		formatString: 0.00%
+		displayFolder: Reviews
+		lineageTag: a633175a-48c3-4c93-a538-e6b54c5f6b1f
+
+	/// Pedidos cuyo importe pagado coincide exactamente con el valor de los ítems (reconciliation_status = "matched").
+	measure 'Matched Orders' =
+			CALCULATE (
+			    [Total Orders],
+			    KEEPFILTERS ( dim_order[reconciliation_status] = "matched" )
+			)
+		formatString: #,##0
+		displayFolder: Reconciliation
+		lineageTag: f5e8ee09-562f-485f-82d2-f3ae1ea260e1
+
+	/// Matched Orders / pedidos comparables (con ítems y con pagos). 0% si ninguno coincide; en blanco si no hay pedidos comparables.
+	measure 'Exact Match Rate' =
+			VAR ComparableOrders =
+			    CALCULATE (
+			        [Total Orders],
+			        KEEPFILTERS ( '`commercial` `gold` `fact_orders`'[has_items] = TRUE () ),
+			        KEEPFILTERS ( '`commercial` `gold` `fact_orders`'[has_payments] = TRUE () )
+			    )
+			RETURN
+			    IF ( ComparableOrders > 0, DIVIDE ( [Matched Orders], ComparableOrders ) + 0 )
+		formatString: 0.00%
+		displayFolder: Reconciliation
+		lineageTag: 48ae0dbe-1412-4410-a09a-614cbd953302
+
+	/// Suma de (pagado - valor de ítems) en BRL, solo en pedidos comparables (con ítems y con pagos). Positivo = pagado por encima del valor de ítems.
+	measure 'Net Reconciliation Gap BRL' =
+			CALCULATE (
+			    SUM ( '`commercial` `gold` `fact_orders`'[payment_difference_brl] ),
+			    KEEPFILTERS ( '`commercial` `gold` `fact_orders`'[has_items] = TRUE () ),
+			    KEEPFILTERS ( '`commercial` `gold` `fact_orders`'[has_payments] = TRUE () )
+			)
+		formatString: "R$" #,##0.00
+		displayFolder: Reconciliation
+		lineageTag: 3c7c7590-2827-46b5-ba89-1109ffd54e5e
+
+	/// Suma del valor absoluto de (pagado - valor de ítems) en BRL, en pedidos comparables. Mide la magnitud total de las diferencias sin que se compensen entre sí.
+	measure 'Absolute Reconciliation Gap BRL' =
+			CALCULATE (
+			    SUMX (
+			        '`commercial` `gold` `fact_orders`',
+			        ABS ( '`commercial` `gold` `fact_orders`'[payment_difference_brl] )
+			    ),
+			    KEEPFILTERS ( '`commercial` `gold` `fact_orders`'[has_items] = TRUE () ),
+			    KEEPFILTERS ( '`commercial` `gold` `fact_orders`'[has_payments] = TRUE () )
+			)
+		formatString: "R$" #,##0.00
+		displayFolder: Reconciliation
+		lineageTag: 57889454-457f-421d-9ca3-ad1f512871a5
+
+	/// Moneda seleccionada en la tabla Currency. Devuelve BRL si no hay selección o hay varias.
+	measure 'Selected Currency' = SELECTEDVALUE ( Currency[Currency], "BRL" )
+		displayFolder: Dynamic Currency
+		lineageTag: ffd604ea-69a2-451d-b3a5-1dd7d19ea1e8
+
+	/// Merchandise Value BRL o USD según Currency (BRL por defecto).
+	measure 'Merchandise Value' =
+			SWITCH (
+			    [Selected Currency],
+			    "USD", [Merchandise Value USD],
+			    [Merchandise Value BRL]
+			)
+		displayFolder: Dynamic Currency
+		lineageTag: deaa14e5-7f1d-4a2e-9cb6-69156fbdc0be
+
+		formatStringDefinition = IF ( [Selected Currency] = "USD", """US$"" #,##0.00", """R$"" #,##0.00" )
+
+	/// Freight Value BRL o USD según Currency (BRL por defecto).
+	measure 'Freight Value' =
+			SWITCH (
+			    [Selected Currency],
+			    "USD", [Freight Value USD],
+			    [Freight Value BRL]
+			)
+		displayFolder: Dynamic Currency
+		lineageTag: c63ba83b-b9c5-4fb2-a8eb-072d98994a8f
+
+		formatStringDefinition = IF ( [Selected Currency] = "USD", """US$"" #,##0.00", """R$"" #,##0.00" )
+
+	/// Total Item Value BRL o USD según Currency (BRL por defecto).
+	measure 'Total Item Value' =
+			SWITCH (
+			    [Selected Currency],
+			    "USD", [Total Item Value USD],
+			    [Total Item Value BRL]
+			)
+		displayFolder: Dynamic Currency
+		lineageTag: 4f5b203f-ba15-43cf-8846-2bdb07567362
+
+		formatStringDefinition = IF ( [Selected Currency] = "USD", """US$"" #,##0.00", """R$"" #,##0.00" )
+
+	/// Total Paid BRL o USD según Currency (BRL por defecto).
+	measure 'Total Paid' =
+			SWITCH (
+			    [Selected Currency],
+			    "USD", [Total Paid USD],
+			    [Total Paid BRL]
+			)
+		displayFolder: Dynamic Currency
+		lineageTag: a6f8cde4-3817-4541-bb27-a07fcf106cba
+
+		formatStringDefinition = IF ( [Selected Currency] = "USD", """US$"" #,##0.00", """R$"" #,##0.00" )
+
+	/// Average Order Value BRL o USD según Currency (BRL por defecto).
+	measure 'Average Order Value' =
+			SWITCH (
+			    [Selected Currency],
+			    "USD", [Average Order Value USD],
+			    [Average Order Value BRL]
+			)
+		displayFolder: Dynamic Currency
+		lineageTag: 85f45d8c-cec8-4684-8ae7-a593782a5dce
+
+		formatStringDefinition = IF ( [Selected Currency] = "USD", """US$"" #,##0.00", """R$"" #,##0.00" )
+
+	/// Primera fecha de compra observada en fact_sales (ignora todos los filtros).
+	measure 'First Sales Date' =
+			VAR FirstSale =
+			    CALCULATE ( MIN ( '`commercial` `gold` `fact_sales`'[order_purchase_timestamp] ), REMOVEFILTERS () )
+			RETURN
+			    DATE ( YEAR ( FirstSale ), MONTH ( FirstSale ), DAY ( FirstSale ) )
+		formatString: yyyy-mm-dd
+		isHidden
+		displayFolder: Time Intelligence\Helpers
+		lineageTag: 9bcf5758-11ed-4b6c-a3e3-e304de62d7d1
+
+	/// Última fecha de compra observada en fact_sales (ignora todos los filtros). Base de Analysis End Date, que es el ancla real de los cálculos temporales.
+	measure 'Last Sales Date' =
+			VAR LastSale =
+			    CALCULATE ( MAX ( '`commercial` `gold` `fact_sales`'[order_purchase_timestamp] ), REMOVEFILTERS () )
+			RETURN
+			    DATE ( YEAR ( LastSale ), MONTH ( LastSale ), DAY ( LastSale ) )
+		formatString: yyyy-mm-dd
+		isHidden
+		displayFolder: Time Intelligence\Helpers
+		lineageTag: 5a32ea75-5d3a-4080-a698-c09fa9aa2703
+
+	/// Merchandise Value de las mismas fechas del año anterior. Solo para fechas desde 2018-01-01 (base desde enero de 2017) y hasta Analysis End Date.
+	measure 'Merchandise Value PY' =
+			VAR AnalysisEndDate = [Analysis End Date]
+			VAR FirstComparableDate = DATE ( 2018, 1, 1 )  -- base de comparación desde enero 2017
+			RETURN
+			    CALCULATE (
+			        CALCULATE (
+			            [Merchandise Value],
+			            SAMEPERIODLASTYEAR ( '`commercial` `gold` `dim_date`'[date] )
+			        ),
+			        KEEPFILTERS (
+			            '`commercial` `gold` `dim_date`'[date] >= FirstComparableDate
+			                && '`commercial` `gold` `dim_date`'[date] <= AnalysisEndDate
+			        )
+			    )
+		displayFolder: Time Intelligence
+		lineageTag: 16aa4ff8-c610-404e-97f0-56a259e8ad65
+
+		formatStringDefinition = IF ( [Selected Currency] = "USD", """US$"" #,##0.00", """R$"" #,##0.00" )
+
+	/// Variación interanual de Merchandise Value hasta Analysis End Date. Solo si las fechas visibles son de un único año natural desde 2018; en blanco con varios años o antes de 2018.
+	measure 'Merchandise Value YoY %' =
+			VAR AnalysisEndDate = [Analysis End Date]
+			VAR ShownDates =
+			    FILTER (
+			        VALUES ( '`commercial` `gold` `dim_date`'[date] ),
+			        '`commercial` `gold` `dim_date`'[date] <= AnalysisEndDate
+			    )
+			VAR MinDay = MINX ( ShownDates, '`commercial` `gold` `dim_date`'[date] )
+			VAR MaxDay = MAXX ( ShownDates, '`commercial` `gold` `dim_date`'[date] )
+			-- Un solo año natural y base desde enero 2017; nunca un total multianual.
+			VAR IsComparable = MinDay >= DATE ( 2018, 1, 1 ) && YEAR ( MinDay ) = YEAR ( MaxDay )
+			RETURN
+			    IF (
+			        IsComparable,
+			        VAR CurrentValue =
+			            CALCULATE (
+			                [Merchandise Value],
+			                KEEPFILTERS ( '`commercial` `gold` `dim_date`'[date] <= AnalysisEndDate )
+			            )
+			        VAR PriorValue = [Merchandise Value PY]
+			        RETURN
+			            IF (
+			                NOT ISBLANK ( CurrentValue ) && NOT ISBLANK ( PriorValue ),
+			                DIVIDE ( CurrentValue - PriorValue, PriorValue )
+			            )
+			    )
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: Time Intelligence
+		lineageTag: 2cbb809a-d6e9-448a-984b-625f65a74340
+
+	/// Merchandise Value de los 3 meses que terminan en la última fecha visible, limitada a Analysis End Date (último mes completo). En blanco si el contexto empieza después de Analysis End Date.
+	measure 'Rolling 3M Merchandise Value' =
+			VAR AnalysisEndDate = [Analysis End Date]
+			VAR FirstVisibleDate = MIN ( '`commercial` `gold` `dim_date`'[date] )
+			VAR AnchorDate = MIN ( MAX ( '`commercial` `gold` `dim_date`'[date] ), AnalysisEndDate )
+			RETURN
+			    IF (
+			        FirstVisibleDate <= AnalysisEndDate,
+			        CALCULATE (
+			            [Merchandise Value],
+			            DATESINPERIOD ( '`commercial` `gold` `dim_date`'[date], AnchorDate, -3, MONTH )
+			        )
+			    )
+		displayFolder: Time Intelligence
+		lineageTag: cbf21a6d-2b69-4694-b385-46ca8cfc9b71
+
+		formatStringDefinition = IF ( [Selected Currency] = "USD", """US$"" #,##0.00", """R$"" #,##0.00" )
+
+	/// Ventana móvil de 3 meses equivalente del año anterior. En blanco si esa ventana empieza antes de 2017-01-01.
+	measure 'Rolling 3M Merchandise Value PY' =
+			VAR AnalysisEndDate = [Analysis End Date]
+			VAR FirstVisibleDate = MIN ( '`commercial` `gold` `dim_date`'[date] )
+			VAR AnchorDate = MIN ( MAX ( '`commercial` `gold` `dim_date`'[date] ), AnalysisEndDate )
+			VAR PriorWindowStart = EDATE ( AnchorDate, -15 ) + 1
+			RETURN
+			    IF (
+			        FirstVisibleDate <= AnalysisEndDate && PriorWindowStart >= DATE ( 2017, 1, 1 ),
+			        CALCULATE (
+			            [Merchandise Value],
+			            DATESINPERIOD ( '`commercial` `gold` `dim_date`'[date], EDATE ( AnchorDate, -12 ), -3, MONTH )
+			        )
+			    )
+		displayFolder: Time Intelligence
+		lineageTag: 09a82616-cd17-4359-bcf9-2cdd6a2e2096
+
+		formatStringDefinition = IF ( [Selected Currency] = "USD", """US$"" #,##0.00", """R$"" #,##0.00" )
+
+	/// Variación interanual de la ventana móvil de 3 meses. En blanco si la ventana del año anterior empieza antes de 2017-01-01.
+	measure 'Rolling 3M Merchandise Value YoY %' =
+			VAR CurrentValue = [Rolling 3M Merchandise Value]
+			VAR PriorValue = [Rolling 3M Merchandise Value PY]  -- en blanco si la base empieza antes de 2017
+			RETURN
+			    IF (
+			        NOT ISBLANK ( CurrentValue ) && NOT ISBLANK ( PriorValue ),
+			        DIVIDE ( CurrentValue - PriorValue, PriorValue )
+			    )
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: Time Intelligence
+		lineageTag: 1a60f6fd-11b2-49be-ba37-5d4274ad30a5
+
+	/// Producto en contexto: % de Merchandise Value dentro de su categoría. Categoría en contexto: % sobre el total seleccionado. Total: 100%. Respeta filtros de fecha, moneda y ubicación.
+	measure 'Dynamic Sales Share %' =
+			VAR CurrentSales = [Merchandise Value]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( CurrentSales ), BLANK (),
+			        ISINSCOPE ( '`commercial` `gold` `dim_product`'[product_id] ),
+			            DIVIDE (
+			                CurrentSales,
+			                CALCULATE (
+			                    [Merchandise Value],
+			                    ALLSELECTED ( '`commercial` `gold` `dim_product`' ),
+			                    VALUES ( '`commercial` `gold` `dim_product`'[product_category_name_english] )
+			                )
+			            ),
+			        ISINSCOPE ( '`commercial` `gold` `dim_product`'[product_category_name_english] ),
+			            DIVIDE (
+			                CurrentSales,
+			                CALCULATE ( [Merchandise Value], ALLSELECTED ( '`commercial` `gold` `dim_product`' ) )
+			            ),
+			        DIVIDE ( CurrentSales, CALCULATE ( [Merchandise Value], ALLSELECTED ( '`commercial` `gold` `dim_product`' ) ) )
+			    )
+		formatString: 0.00%
+		displayFolder: Commercial Performance
+		lineageTag: 1697849b-1b6d-424a-8952-0036c1dc42b6
+
+	/// Producto en contexto: ranking dentro de su categoría. Categoría en contexto: ranking dentro del universo seleccionado. En blanco en totales y sin ventas. Orden descendente por Merchandise Value, empates con SKIP.
+	measure 'Dynamic Sales Rank' =
+			VAR CurrentSales = [Merchandise Value]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( CurrentSales ), BLANK (),
+			        ISINSCOPE ( '`commercial` `gold` `dim_product`'[product_id] ),
+			            VAR ProductsInCategory =
+			                CALCULATETABLE (
+			                    VALUES ( '`commercial` `gold` `dim_product`'[product_id] ),
+			                    ALLSELECTED ( '`commercial` `gold` `dim_product`' ),
+			                    VALUES ( '`commercial` `gold` `dim_product`'[product_category_name_english] )
+			                )
+			            RETURN
+			                RANKX ( ProductsInCategory, [Merchandise Value], CurrentSales, DESC, SKIP ),
+			        ISINSCOPE ( '`commercial` `gold` `dim_product`'[product_category_name_english] ),
+			            RANKX (
+			                ALLSELECTED ( '`commercial` `gold` `dim_product`'[product_category_name_english] ),
+			                [Merchandise Value], CurrentSales, DESC, SKIP
+			            ),
+			        BLANK ()
+			    )
+		formatString: #,##0
+		displayFolder: Commercial Performance
+		lineageTag: af03302b-9004-4948-aa38-e544b3eca626
+
+	/// Pareto por categoría: % acumulado de Merchandise Value de las categorías con ventas mayores o iguales a la actual (empates resueltos por nombre). Solo a nivel de categoría.
+	measure 'Category Cumulative Sales Share %' =
+			VAR CurrentCategory = SELECTEDVALUE ( '`commercial` `gold` `dim_product`'[product_category_name_english] )
+			VAR CurrentSales = [Merchandise Value]
+			VAR CategorySales =
+			    ADDCOLUMNS (
+			        ALLSELECTED ( '`commercial` `gold` `dim_product`'[product_category_name_english] ),
+			        "@Sales", [Merchandise Value]
+			    )
+			VAR TotalSales = SUMX ( CategorySales, [@Sales] )
+			VAR CumulativeSales =
+			    SUMX (
+			        FILTER (
+			            CategorySales,
+			            [@Sales] > CurrentSales
+			                || ( [@Sales] = CurrentSales
+			                    && '`commercial` `gold` `dim_product`'[product_category_name_english] <= CurrentCategory )
+			        ),
+			        [@Sales]
+			    )
+			RETURN
+			    IF (
+			        ISINSCOPE ( '`commercial` `gold` `dim_product`'[product_category_name_english] )
+			            && NOT ISINSCOPE ( '`commercial` `gold` `dim_product`'[product_id] )
+			            && NOT ISBLANK ( CurrentSales ),
+			        DIVIDE ( CumulativeSales, TotalSales )
+			    )
+		formatString: 0.00%
+		displayFolder: Commercial Performance
+		lineageTag: cde41c3b-060b-43c5-9bbd-b4ff63a6e707
+
+	/// Compradores reales (customer_unique_id) con al menos 1 pedido entregado (order_status = delivered) en el periodo seleccionado.
+	measure 'Delivered Buyers' =
+			VAR BuyerDeliveredOrders =
+			    ADDCOLUMNS (
+			        SUMMARIZE ( '`commercial` `gold` `fact_orders`', '`commercial` `gold` `dim_customer`'[customer_unique_id] ),
+			        "@DeliveredOrders", [Delivered Orders]
+			    )
+			RETURN
+			    COUNTROWS ( FILTER ( BuyerDeliveredOrders, [@DeliveredOrders] >= 1 ) )
+		formatString: #,##0
+		displayFolder: Customer Analytics
+		lineageTag: 85961423-2b01-495c-aa39-d3b24eb31870
+
+	/// Compradores reales (customer_unique_id) con al menos 2 pedidos entregados en el periodo seleccionado.
+	measure 'Repeat Buyers' =
+			VAR BuyerDeliveredOrders =
+			    ADDCOLUMNS (
+			        SUMMARIZE ( '`commercial` `gold` `fact_orders`', '`commercial` `gold` `dim_customer`'[customer_unique_id] ),
+			        "@DeliveredOrders", [Delivered Orders]
+			    )
+			RETURN
+			    COUNTROWS ( FILTER ( BuyerDeliveredOrders, [@DeliveredOrders] >= 2 ) )
+		formatString: #,##0
+		displayFolder: Customer Analytics
+		lineageTag: 9c05f9ad-08f1-4025-a222-c61352de97a8
+
+	/// Repeat Buyers / Delivered Buyers. 0% si hay compradores y ninguno repite; en blanco si no hay compradores.
+	measure 'Repeat Purchase Rate' =
+			VAR Buyers = [Delivered Buyers]
+			RETURN
+			    IF ( Buyers > 0, DIVIDE ( [Repeat Buyers], Buyers ) + 0 )
+		formatString: 0.00%
+		displayFolder: Customer Analytics
+		lineageTag: 928e42ef-64bf-447e-a6fc-d7a562f71601
+
+	/// Entregas válidas (delivered, con fecha real y estimada) asignadas a dim_date por la fecha de entrega al cliente (relación inactiva delivery_date_key).
+	measure 'Delivered Orders by Delivery Date' =
+			CALCULATE (
+			    [Delivered Orders],
+			    USERELATIONSHIP ( '`commercial` `gold` `fact_orders`'[delivery_date_key], '`commercial` `gold` `dim_date`'[date_key] ),
+			    KEEPFILTERS ( NOT ISBLANK ( '`commercial` `gold` `fact_orders`'[order_delivered_customer_date] ) ),
+			    KEEPFILTERS ( NOT ISBLANK ( '`commercial` `gold` `fact_orders`'[order_estimated_delivery_date] ) )
+			)
+		formatString: #,##0
+		displayFolder: Fulfillment & CX
+		lineageTag: ccd6bd01-f9fe-45d2-8287-9ca86b2be804
+
+	/// Score medio de las reseñas de entregas válidas a tiempo. El conjunto único de order_id se traslada a fact_reviews con TREATAS (sin duplicar reseñas).
+	measure 'Average Review Score On-Time' =
+			VAR OnTimeOrders =
+			    CALCULATETABLE (
+			        VALUES ( '`commercial` `gold` `fact_orders`'[order_id] ),
+			        KEEPFILTERS ( '`commercial` `gold` `fact_orders`'[order_status] = "delivered" ),
+			        KEEPFILTERS ( NOT ISBLANK ( '`commercial` `gold` `fact_orders`'[order_delivered_customer_date] ) ),
+			        KEEPFILTERS ( NOT ISBLANK ( '`commercial` `gold` `fact_orders`'[order_estimated_delivery_date] ) ),
+			        KEEPFILTERS ( '`commercial` `gold` `fact_orders`'[is_late_delivery] = FALSE () )
+			    )
+			RETURN
+			    CALCULATE ( [Average Review Score], TREATAS ( OnTimeOrders, '`commercial` `gold` `fact_reviews`'[order_id] ) )
+		formatString: 0.00
+		displayFolder: Fulfillment & CX
+		lineageTag: f7091da0-a43c-4f4f-829e-7dbdede1e325
+
+	/// Score medio de las reseñas de entregas válidas tardías. El conjunto único de order_id se traslada a fact_reviews con TREATAS (sin duplicar reseñas).
+	measure 'Average Review Score Late' =
+			VAR LateOrders =
+			    CALCULATETABLE (
+			        VALUES ( '`commercial` `gold` `fact_orders`'[order_id] ),
+			        KEEPFILTERS ( '`commercial` `gold` `fact_orders`'[order_status] = "delivered" ),
+			        KEEPFILTERS ( NOT ISBLANK ( '`commercial` `gold` `fact_orders`'[order_delivered_customer_date] ) ),
+			        KEEPFILTERS ( NOT ISBLANK ( '`commercial` `gold` `fact_orders`'[order_estimated_delivery_date] ) ),
+			        KEEPFILTERS ( '`commercial` `gold` `fact_orders`'[is_late_delivery] = TRUE () )
+			    )
+			RETURN
+			    CALCULATE ( [Average Review Score], TREATAS ( LateOrders, '`commercial` `gold` `fact_reviews`'[order_id] ) )
+		formatString: 0.00
+		displayFolder: Fulfillment & CX
+		lineageTag: 5b3630ed-80bc-4e9d-a7ff-69592a12d264
+
+	/// Average Review Score Late - Average Review Score On-Time. Diferencia descriptiva (asociación), no un efecto causal.
+	measure 'Review Score Impact' =
+			VAR LateScore = [Average Review Score Late]
+			VAR OnTimeScore = [Average Review Score On-Time]
+			RETURN
+			    IF ( NOT ISBLANK ( LateScore ) && NOT ISBLANK ( OnTimeScore ), LateScore - OnTimeScore )
+		formatString: +0.00;-0.00;0.00
+		displayFolder: Fulfillment & CX
+		lineageTag: d44a441f-b155-456a-a2b8-146868532101
+
+	/// Total Item Value BRL (fact_sales) de los pedidos comparables (con ítems y con pagos), trasladados con TREATAS sobre order_id.
+	measure 'Expected Amount Comparable BRL' =
+			VAR ComparableOrders =
+			    CALCULATETABLE (
+			        VALUES ( '`commercial` `gold` `fact_orders`'[order_id] ),
+			        KEEPFILTERS ( '`commercial` `gold` `fact_orders`'[has_items] = TRUE () ),
+			        KEEPFILTERS ( '`commercial` `gold` `fact_orders`'[has_payments] = TRUE () )
+			    )
+			RETURN
+			    CALCULATE ( [Total Item Value BRL], TREATAS ( ComparableOrders, '`commercial` `gold` `fact_sales`'[order_id] ) )
+		formatString: "R$" #,##0.00
+		displayFolder: Reconciliation
+		lineageTag: 34905df2-a418-4658-8c91-cb239a6080c6
+
+	/// Total Paid BRL de los pedidos comparables (con ítems y con pagos). Ignora el filtro de payment_type; respeta fecha, cliente y estado de conciliación.
+	measure 'Paid Amount Comparable BRL' =
+			VAR ComparableOrders =
+			    CALCULATETABLE (
+			        VALUES ( '`commercial` `gold` `fact_orders`'[order_id] ),
+			        KEEPFILTERS ( '`commercial` `gold` `fact_orders`'[has_items] = TRUE () ),
+			        KEEPFILTERS ( '`commercial` `gold` `fact_orders`'[has_payments] = TRUE () )
+			    )
+			RETURN
+			    CALCULATE (
+			        [Total Paid BRL],
+			        REMOVEFILTERS ( '`commercial` `gold` `fact_payments`'[payment_type] ),
+			        TREATAS ( ComparableOrders, '`commercial` `gold` `fact_payments`'[order_id] )
+			    )
+		formatString: "R$" #,##0.00
+		displayFolder: Reconciliation
+		lineageTag: 0772f1c9-7918-46ce-b11a-df6b04155bde
+
+	/// Fin del último mes completo observado en fact_sales, con todos los datos (tabla analysis_cutoff, igual para todos los usuarios). Ancla de PY, YoY y Rolling 3M.
+	measure 'Analysis End Date' =
+			CALCULATE (
+			    MAX ( analysis_cutoff[analysis_end_date] ),
+			    REMOVEFILTERS ( analysis_cutoff )
+			)
+		formatString: yyyy-mm-dd
+		isHidden
+		displayFolder: Time Intelligence\Helpers
+		lineageTag: 3e9d9530-b39e-4146-8a6d-d91334e63da2
+
+	/// Compradores (customer_unique_id) con pedidos entregados en el periodo cuya primera compra entregada observada cae dentro del periodo. La primera compra se busca sin filtro de fecha, conservando filtros geográficos y demás filtros (y RLS). New + Returning = Delivered Buyers (segmentos excluyentes).
+	measure 'New Buyers' =
+			VAR PeriodStart = MIN ( '`commercial` `gold` `dim_date`'[date] )
+			VAR ActiveBuyers =
+			    CALCULATETABLE (
+			        SUMMARIZE ( '`commercial` `gold` `fact_orders`', '`commercial` `gold` `dim_customer`'[customer_unique_id] ),
+			        KEEPFILTERS ( dim_order[order_status] = "delivered" )
+			    )
+			VAR BuyersBeforePeriod =
+			    CALCULATETABLE (
+			        SUMMARIZE ( '`commercial` `gold` `fact_orders`', '`commercial` `gold` `dim_customer`'[customer_unique_id] ),
+			        REMOVEFILTERS ( '`commercial` `gold` `dim_date`' ),
+			        '`commercial` `gold` `dim_date`'[date] < PeriodStart,
+			        KEEPFILTERS ( dim_order[order_status] = "delivered" )
+			    )
+			RETURN
+			    COUNTROWS ( EXCEPT ( ActiveBuyers, BuyersBeforePeriod ) )
+		formatString: #,##0
+		displayFolder: Customer Analytics
+		lineageTag: b6b6047c-4652-4bfd-a47c-40d534afc5a9
+
+	/// Compradores con pedidos entregados en el periodo cuya primera compra entregada observada es anterior al inicio del periodo. Excluyente con New Buyers.
+	measure 'Returning Buyers' =
+			VAR PeriodStart = MIN ( '`commercial` `gold` `dim_date`'[date] )
+			VAR ActiveBuyers =
+			    CALCULATETABLE (
+			        SUMMARIZE ( '`commercial` `gold` `fact_orders`', '`commercial` `gold` `dim_customer`'[customer_unique_id] ),
+			        KEEPFILTERS ( dim_order[order_status] = "delivered" )
+			    )
+			VAR BuyersBeforePeriod =
+			    CALCULATETABLE (
+			        SUMMARIZE ( '`commercial` `gold` `fact_orders`', '`commercial` `gold` `dim_customer`'[customer_unique_id] ),
+			        REMOVEFILTERS ( '`commercial` `gold` `dim_date`' ),
+			        '`commercial` `gold` `dim_date`'[date] < PeriodStart,
+			        KEEPFILTERS ( dim_order[order_status] = "delivered" )
+			    )
+			RETURN
+			    COUNTROWS ( INTERSECT ( ActiveBuyers, BuyersBeforePeriod ) )
+		formatString: #,##0
+		displayFolder: Customer Analytics
+		lineageTag: 3c655f7c-8ebe-4281-ac4d-f61169d5be56
+
+	/// Pedidos entregados por comprador con pedidos entregados = Delivered Orders / Delivered Buyers.
+	measure 'Purchase Frequency' = DIVIDE ( [Delivered Orders], [Delivered Buyers] )
+		formatString: #,##0.000
+		displayFolder: Customer Analytics
+		lineageTag: b613f044-fccb-4281-9b0b-ac684fa05654
+
+	/// Total Item Value dinámico (BRL/USD, fact_sales) de pedidos entregados / Delivered Buyers. El filtro de estado se aplica vía dim_order (sin relacionar hechos).
+	measure 'Average Customer Value' =
+			VAR DeliveredValue =
+			    CALCULATE ( [Total Item Value], KEEPFILTERS ( dim_order[order_status] = "delivered" ) )
+			RETURN
+			    DIVIDE ( DeliveredValue, [Delivered Buyers] )
+		displayFolder: Customer Analytics
+		lineageTag: 332f90b0-98c6-40bd-8540-c388e8f006fa
+
+		formatStringDefinition = IF ( [Selected Currency] = "USD", """US$"" #,##0.00", """R$"" #,##0.00" )
+
+	/// Compradores con al menos 3 pedidos entregados en el periodo seleccionado. Subconjunto de Repeat Buyers (segmentos superpuestos: no usar juntos en gráficos de participación).
+	measure 'Frequent Buyers' =
+			VAR BuyerDeliveredOrders =
+			    ADDCOLUMNS (
+			        SUMMARIZE ( '`commercial` `gold` `fact_orders`', '`commercial` `gold` `dim_customer`'[customer_unique_id] ),
+			        "@DeliveredOrders", [Delivered Orders]
+			    )
+			RETURN
+			    COUNTROWS ( FILTER ( BuyerDeliveredOrders, [@DeliveredOrders] >= 3 ) )
+		formatString: #,##0
+		displayFolder: Customer Analytics
+		lineageTag: 6f1d8c5b-8869-4c3d-9a6c-57743f4c365b
+
+	/// Tamaño inicial de la cohorte: compradores cuya primera compra entregada observada cae en el Cohort Month seleccionado. Ignora el filtro de dim_date, respeta filtros geográficos. BLANK sin un Cohort Month único.
+	measure 'Cohort Buyers' =
+			VAR CohortStart = SELECTEDVALUE ( 'Cohort Month'[Cohort Month Start] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( CohortStart ),
+			        VAR CohortEnd = EOMONTH ( CohortStart, 0 )
+			        VAR BuyersInCohortMonth =
+			            CALCULATETABLE (
+			                SUMMARIZE ( '`commercial` `gold` `fact_orders`', '`commercial` `gold` `dim_customer`'[customer_unique_id] ),
+			                REMOVEFILTERS ( '`commercial` `gold` `dim_date`' ),
+			                DATESBETWEEN ( '`commercial` `gold` `dim_date`'[date], CohortStart, CohortEnd ),
+			                KEEPFILTERS ( dim_order[order_status] = "delivered" )
+			            )
+			        VAR BuyersBeforeCohort =
+			            CALCULATETABLE (
+			                SUMMARIZE ( '`commercial` `gold` `fact_orders`', '`commercial` `gold` `dim_customer`'[customer_unique_id] ),
+			                REMOVEFILTERS ( '`commercial` `gold` `dim_date`' ),
+			                '`commercial` `gold` `dim_date`'[date] < CohortStart,
+			                KEEPFILTERS ( dim_order[order_status] = "delivered" )
+			            )
+			        RETURN
+			            COUNTROWS ( EXCEPT ( BuyersInCohortMonth, BuyersBeforeCohort ) )
+			    )
+		formatString: #,##0
+		displayFolder: Customer Analytics\Cohorts
+		lineageTag: 5ab5dc1b-0838-4e9b-bb4a-df7b906fa7b5
+
+	/// Compradores de la cohorte con al menos un pedido entregado en el mes objetivo (Cohort Month + Month Offset). 0 = observado sin compras; BLANK si el mes objetivo es posterior a Analysis End Date (no observado), si la cohorte está vacía o si falta la selección de Cohort Month / Month Offset.
+	measure 'Cohort Retained Buyers' =
+			VAR CohortStart = SELECTEDVALUE ( 'Cohort Month'[Cohort Month Start] )
+			VAR MonthOffset = SELECTEDVALUE ( 'Month Offset'[Month Offset] )
+			VAR AnalysisEndDate = [Analysis End Date]
+			VAR TargetStart = EDATE ( CohortStart, MonthOffset )
+			VAR TargetEnd = EOMONTH ( TargetStart, 0 )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( CohortStart ) && NOT ISBLANK ( MonthOffset ) && TargetEnd <= AnalysisEndDate,
+			        VAR CohortEnd = EOMONTH ( CohortStart, 0 )
+			        VAR BuyersInCohortMonth =
+			            CALCULATETABLE (
+			                SUMMARIZE ( '`commercial` `gold` `fact_orders`', '`commercial` `gold` `dim_customer`'[customer_unique_id] ),
+			                REMOVEFILTERS ( '`commercial` `gold` `dim_date`' ),
+			                DATESBETWEEN ( '`commercial` `gold` `dim_date`'[date], CohortStart, CohortEnd ),
+			                KEEPFILTERS ( dim_order[order_status] = "delivered" )
+			            )
+			        VAR BuyersBeforeCohort =
+			            CALCULATETABLE (
+			                SUMMARIZE ( '`commercial` `gold` `fact_orders`', '`commercial` `gold` `dim_customer`'[customer_unique_id] ),
+			                REMOVEFILTERS ( '`commercial` `gold` `dim_date`' ),
+			                '`commercial` `gold` `dim_date`'[date] < CohortStart,
+			                KEEPFILTERS ( dim_order[order_status] = "delivered" )
+			            )
+			        VAR CohortMembers = EXCEPT ( BuyersInCohortMonth, BuyersBeforeCohort )
+			        VAR ActiveInTargetMonth =
+			            CALCULATETABLE (
+			                SUMMARIZE ( '`commercial` `gold` `fact_orders`', '`commercial` `gold` `dim_customer`'[customer_unique_id] ),
+			                REMOVEFILTERS ( '`commercial` `gold` `dim_date`' ),
+			                DATESBETWEEN ( '`commercial` `gold` `dim_date`'[date], TargetStart, TargetEnd ),
+			                KEEPFILTERS ( dim_order[order_status] = "delivered" )
+			            )
+			        RETURN
+			            IF (
+			                COUNTROWS ( CohortMembers ) > 0,
+			                COUNTROWS ( INTERSECT ( CohortMembers, ActiveInTargetMonth ) ) + 0
+			            )
+			    )
+		formatString: #,##0
+		displayFolder: Customer Analytics\Cohorts
+		lineageTag: 53158eed-202c-4e55-9c80-772364367395
+
+	/// Cohort Retained Buyers / Cohort Buyers para Cohort Month (filas) x Month Offset (columnas). Mes inicial = 100%. BLANK en meses posteriores a Analysis End Date (no observados) y en totales; 0% = observado sin compras.
+	measure 'Customer Retention Rate' =
+			VAR CohortStart = SELECTEDVALUE ( 'Cohort Month'[Cohort Month Start] )
+			VAR MonthOffset = SELECTEDVALUE ( 'Month Offset'[Month Offset] )
+			VAR AnalysisEndDate = [Analysis End Date]
+			VAR TargetStart = EDATE ( CohortStart, MonthOffset )
+			VAR TargetEnd = EOMONTH ( TargetStart, 0 )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( CohortStart ) && NOT ISBLANK ( MonthOffset ) && TargetEnd <= AnalysisEndDate,
+			        VAR CohortEnd = EOMONTH ( CohortStart, 0 )
+			        VAR BuyersInCohortMonth =
+			            CALCULATETABLE (
+			                SUMMARIZE ( '`commercial` `gold` `fact_orders`', '`commercial` `gold` `dim_customer`'[customer_unique_id] ),
+			                REMOVEFILTERS ( '`commercial` `gold` `dim_date`' ),
+			                DATESBETWEEN ( '`commercial` `gold` `dim_date`'[date], CohortStart, CohortEnd ),
+			                KEEPFILTERS ( dim_order[order_status] = "delivered" )
+			            )
+			        VAR BuyersBeforeCohort =
+			            CALCULATETABLE (
+			                SUMMARIZE ( '`commercial` `gold` `fact_orders`', '`commercial` `gold` `dim_customer`'[customer_unique_id] ),
+			                REMOVEFILTERS ( '`commercial` `gold` `dim_date`' ),
+			                '`commercial` `gold` `dim_date`'[date] < CohortStart,
+			                KEEPFILTERS ( dim_order[order_status] = "delivered" )
+			            )
+			        VAR CohortMembers = EXCEPT ( BuyersInCohortMonth, BuyersBeforeCohort )
+			        VAR CohortSize = COUNTROWS ( CohortMembers )
+			        VAR ActiveInTargetMonth =
+			            CALCULATETABLE (
+			                SUMMARIZE ( '`commercial` `gold` `fact_orders`', '`commercial` `gold` `dim_customer`'[customer_unique_id] ),
+			                REMOVEFILTERS ( '`commercial` `gold` `dim_date`' ),
+			                DATESBETWEEN ( '`commercial` `gold` `dim_date`'[date], TargetStart, TargetEnd ),
+			                KEEPFILTERS ( dim_order[order_status] = "delivered" )
+			            )
+			        VAR RetainedBuyers = COUNTROWS ( INTERSECT ( CohortMembers, ActiveInTargetMonth ) ) + 0
+			        RETURN
+			            IF ( CohortSize > 0, DIVIDE ( RetainedBuyers, CohortSize ) )
+			    )
+		formatString: 0.00%
+		displayFolder: Customer Analytics\Cohorts
+		lineageTag: 3f6aafb1-ae8a-407b-9925-59e290c3f4d3
+
+	/// YoY del último año natural visible (hasta el último mes completo) frente a las mismas fechas del año anterior. Para tarjetas con varios años seleccionados.
+	measure 'Merchandise Value YoY % Latest Comparable' =
+			VAR AnalysisEndDate = [Analysis End Date]
+			VAR LatestDate =
+			    MAXX (
+			        FILTER ( VALUES ( '`commercial` `gold` `dim_date`'[date] ), '`commercial` `gold` `dim_date`'[date] <= AnalysisEndDate ),
+			        '`commercial` `gold` `dim_date`'[date]
+			    )
+			VAR LatestYear = YEAR ( LatestDate )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( LatestDate ),
+			        CALCULATE ( [Merchandise Value YoY %], KEEPFILTERS ( '`commercial` `gold` `dim_date`'[year] = LatestYear ) )
+			    )
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: Time Intelligence
+		lineageTag: 9cdb7c58-3d8f-4b71-86e9-317c234cf6eb
+
+	/// Texto con los dos periodos que compara el YoY del último año visible.
+	measure 'Comparable Period Label' =
+			VAR AnalysisEndDate = [Analysis End Date]
+			VAR ShownDates =
+			    FILTER ( VALUES ( '`commercial` `gold` `dim_date`'[date] ), '`commercial` `gold` `dim_date`'[date] <= AnalysisEndDate )
+			VAR LatestYear = YEAR ( MAXX ( ShownDates, '`commercial` `gold` `dim_date`'[date] ) )
+			VAR LatestDates = FILTER ( ShownDates, YEAR ( '`commercial` `gold` `dim_date`'[date] ) = LatestYear )
+			VAR MinDay = MINX ( LatestDates, '`commercial` `gold` `dim_date`'[date] )
+			VAR MaxDay = MAXX ( LatestDates, '`commercial` `gold` `dim_date`'[date] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( MaxDay ) && MinDay >= DATE ( 2018, 1, 1 ),
+			        FORMAT ( MinDay, "d mmm", "en-US" ) & " - " & FORMAT ( MaxDay, "d mmm yyyy", "en-US" ) & " vs "
+			            & FORMAT ( EDATE ( MinDay, -12 ), "d mmm", "en-US" ) & " - " & FORMAT ( EDATE ( MaxDay, -12 ), "d mmm yyyy", "en-US" ),
+			        "No comparable period"
+			    )
+		displayFolder: Time Intelligence
+		lineageTag: 0abcce8e-714d-48a5-8297-66c5a46ff723
+
+	/// TRUE solo si los filtros externos (slicer, drillthrough o selección) dejan exactamente un pedido. Ignora las agrupaciones del propio visual.
+	measure 'Order Context Is Valid' = IF ( CALCULATE ( COUNTROWS ( VALUES ( dim_order[order_id] ) ), ALLSELECTED ( dim_order ) ) = 1, 1, 0 )
+		formatString: 0
+		isHidden
+		displayFolder: Order Detail
+		lineageTag: 6b9e1611-3b1a-4853-851e-edeca315e2d1
+
+	/// Aviso "Select a single order" cuando no hay exactamente un pedido seleccionado. En blanco si el contexto es válido.
+	measure 'Order Context Message' = IF ( [Order Context Is Valid] = 0, "Select a single order" )
+		displayFolder: Order Detail
+		lineageTag: 0a5e6bf5-f9d4-41af-a01b-ca5c7e2f9c78
+
+	/// order_id del pedido seleccionado. En blanco sin un único pedido.
+	measure 'Order Detail ID' = IF ( [Order Context Is Valid], SELECTEDVALUE ( dim_order[order_id] ) )
+		displayFolder: Order Detail
+		lineageTag: 84b4f90a-86eb-4034-a920-b88a5b04ea8f
+
+	/// order_status del pedido seleccionado. En blanco sin un único pedido.
+	measure 'Order Detail Status' = IF ( [Order Context Is Valid], SELECTEDVALUE ( dim_order[order_status] ) )
+		displayFolder: Order Detail
+		lineageTag: 23d90435-dd8c-4d19-9aea-6583cf8324b7
+
+	/// reconciliation_status del pedido seleccionado. En blanco sin un único pedido.
+	measure 'Order Detail Reconciliation' = IF ( [Order Context Is Valid], SELECTEDVALUE ( dim_order[reconciliation_status] ) )
+		displayFolder: Order Detail
+		lineageTag: def9e492-f05b-44c4-8310-d31be2df93ac
+
+	/// customer_unique_id del cliente del pedido seleccionado, resuelto a través de fact_orders.
+	measure 'Order Detail Customer ID' = IF ( [Order Context Is Valid], CALCULATE ( SELECTEDVALUE ( '`commercial` `gold` `dim_customer`'[customer_unique_id] ), '`commercial` `gold` `fact_orders`' ) )
+		displayFolder: Order Detail
+		lineageTag: ae614827-82f1-4a6c-a490-ff2a2ded158e
+
+	/// Ciudad del cliente del pedido seleccionado, resuelta a través de fact_orders.
+	measure 'Order Detail Customer City' = IF ( [Order Context Is Valid], CALCULATE ( SELECTEDVALUE ( '`commercial` `gold` `dim_customer`'[customer_city] ), '`commercial` `gold` `fact_orders`' ) )
+		displayFolder: Order Detail
+		lineageTag: 06729ef5-fecc-4c57-bd7f-135e775e288d
+
+	/// Estado (UF) del cliente del pedido seleccionado, resuelto a través de fact_orders.
+	measure 'Order Detail Customer State' = IF ( [Order Context Is Valid], CALCULATE ( SELECTEDVALUE ( '`commercial` `gold` `dim_customer`'[customer_state] ), '`commercial` `gold` `fact_orders`' ) )
+		displayFolder: Order Detail
+		lineageTag: e2c14edf-9fa1-4030-b70d-ee12cb9fd711
+
+	/// Prefijo postal del cliente del pedido seleccionado, resuelto a través de fact_orders.
+	measure 'Order Detail Customer ZIP' = IF ( [Order Context Is Valid], CALCULATE ( SELECTEDVALUE ( '`commercial` `gold` `dim_customer`'[customer_zip_code_prefix] ), '`commercial` `gold` `fact_orders`' ) )
+		displayFolder: Order Detail
+		lineageTag: 065e5f70-d8e1-4edb-9dff-4f2606ebc155
+
+	/// Fecha y hora de compra del pedido seleccionado.
+	measure 'Order Detail Purchased' = IF ( [Order Context Is Valid], SELECTEDVALUE ( '`commercial` `gold` `fact_orders`'[order_purchase_timestamp] ) )
+		formatString: yyyy-mm-dd hh:nn
+		displayFolder: Order Detail
+		lineageTag: 5e6cf65f-fee7-4e20-b58a-c104dae9c5db
+
+	/// Fecha y hora de aprobación del pedido seleccionado. En blanco si no se registró.
+	measure 'Order Detail Approved' = IF ( [Order Context Is Valid], SELECTEDVALUE ( '`commercial` `gold` `fact_orders`'[order_approved_at] ) )
+		formatString: yyyy-mm-dd hh:nn
+		displayFolder: Order Detail
+		lineageTag: 551b1575-899b-471f-a6e6-0ddc46f46402
+
+	/// Fecha y hora de entrega al transportista. En blanco si no se registró.
+	measure 'Order Detail Shipped' = IF ( [Order Context Is Valid], SELECTEDVALUE ( '`commercial` `gold` `fact_orders`'[order_delivered_carrier_date] ) )
+		formatString: yyyy-mm-dd hh:nn
+		displayFolder: Order Detail
+		lineageTag: 97131b70-4fc6-43e9-bb00-473fd0ed4e37
+
+	/// Fecha y hora de entrega al cliente. En blanco si no se registró.
+	measure 'Order Detail Delivered' = IF ( [Order Context Is Valid], SELECTEDVALUE ( '`commercial` `gold` `fact_orders`'[order_delivered_customer_date] ) )
+		formatString: yyyy-mm-dd hh:nn
+		displayFolder: Order Detail
+		lineageTag: 479cb042-b78f-4595-b215-c48e9337f63f
+
+	/// Fecha estimada de entrega del pedido seleccionado.
+	measure 'Order Detail Estimated' = IF ( [Order Context Is Valid], SELECTEDVALUE ( '`commercial` `gold` `fact_orders`'[order_estimated_delivery_date] ) )
+		formatString: yyyy-mm-dd
+		displayFolder: Order Detail
+		lineageTag: 1f3e3861-f79e-422d-8bf9-6488f8335230
+
+	/// Días de compra a entrega del pedido seleccionado. Solo entregas válidas; en blanco en el resto.
+	measure 'Order Detail Delivery Days' = IF ( [Order Context Is Valid], [Average Delivery Days] )
+		formatString: 0
+		displayFolder: Order Detail
+		lineageTag: 343f17ce-8459-48da-bb4b-c9f8c3f58c11
+
+	/// Días entre entrega real y estimada del pedido seleccionado (negativo = anticipada). Solo entregas válidas.
+	measure 'Order Detail Delay Days' = IF ( [Order Context Is Valid], [Average Delivery Delay Days] )
+		formatString: 0
+		displayFolder: Order Detail
+		lineageTag: b1d0b3ed-ced5-4876-98e2-ba392b36298a
+
+	/// Valor de mercancía en BRL del pedido seleccionado. En blanco si no tiene ítems.
+	measure 'Order Detail Merchandise BRL' = IF ( [Order Context Is Valid], [Merchandise Value BRL] )
+		formatString: "R$" #,##0.00
+		displayFolder: Order Detail
+		lineageTag: 4d82ce0c-2724-474a-89ad-5f23c29ba37e
+
+	/// Flete en BRL del pedido seleccionado. En blanco si no tiene ítems.
+	measure 'Order Detail Freight BRL' = IF ( [Order Context Is Valid], [Freight Value BRL] )
+		formatString: "R$" #,##0.00
+		displayFolder: Order Detail
+		lineageTag: 850e5c3f-9ca4-43ac-92df-5285f10d984d
+
+	/// Mercancía más flete en BRL del pedido seleccionado. En blanco si no tiene ítems.
+	measure 'Order Detail Item Total BRL' = IF ( [Order Context Is Valid], [Total Item Value BRL] )
+		formatString: "R$" #,##0.00
+		displayFolder: Order Detail
+		lineageTag: 8198c407-b381-46b3-89ed-ef2500408ec2
+
+	/// Importe pagado en BRL del pedido seleccionado. En blanco si no tiene pagos.
+	measure 'Order Detail Paid BRL' = IF ( [Order Context Is Valid], [Total Paid BRL] )
+		formatString: "R$" #,##0.00
+		displayFolder: Order Detail
+		lineageTag: 0d3d80a4-348c-46b4-aec3-0838af2d531c
+
+	/// Pagado menos valor de ítems en BRL del pedido seleccionado. En blanco si faltan ítems o pagos.
+	measure 'Order Detail Net Gap BRL' = IF ( [Order Context Is Valid], [Net Reconciliation Gap BRL] )
+		formatString: "R$" #,##0.00
+		displayFolder: Order Detail
+		lineageTag: 9f5942c2-1039-48cb-9b65-e5d47b64511c
+
+	/// Puntuación media de las reseñas del pedido seleccionado. En blanco si no tiene reseñas.
+	measure 'Order Detail Review Score' = IF ( [Order Context Is Valid], [Average Review Score] )
+		formatString: 0.00
+		displayFolder: Order Detail
+		lineageTag: d9fa1452-6239-46e6-bd14-d5d55d90f3fd
+
+	/// Indica qué registros faltan en el pedido (ausencia de datos, no importe cero).
+	measure 'Order Detail Data Status' =
+			IF (
+			    [Order Context Is Valid] = 1,
+			    VAR Missing =
+			        IF ( ISEMPTY ( '`commercial` `gold` `fact_sales`' ), "No items · " )
+			            & IF ( ISEMPTY ( '`commercial` `gold` `fact_payments`' ), "No payments · " )
+			            & IF ( ISEMPTY ( '`commercial` `gold` `fact_reviews`' ), "No review · " )
+			    RETURN IF ( Missing = "", "Complete", LEFT ( Missing, LEN ( Missing ) - 3 ) )
+			)
+		displayFolder: Order Detail
+		lineageTag: 845ed2b1-1129-4f50-8b9c-bc501203afd8
+
+	column MeasureHost
+		isHidden
+		lineageTag: 21b10423-059a-454a-8173-1ed08eea0c46
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MeasureHost]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW("MeasureHost", BLANK())
+

@@ -1,0 +1,15 @@
+/// Fecha de corte global (una fila). Sin filtro RLS a propósito: solo contiene una fecha.
+table analysis_cutoff
+	isHidden
+
+	column analysis_end_date
+		isNameInferred
+		sourceColumn: [analysis_end_date]
+
+	partition analysis_cutoff = calculated
+		source =
+				VAR LastSale = MAX ( '`commercial` `gold` `fact_sales`'[order_purchase_timestamp] )
+				VAR LastDay = DATE ( YEAR ( LastSale ), MONTH ( LastSale ), DAY ( LastSale ) )
+				RETURN
+				    ROW ( "analysis_end_date", IF ( LastDay = EOMONTH ( LastDay, 0 ), LastDay, EOMONTH ( LastDay, -1 ) ) )
+

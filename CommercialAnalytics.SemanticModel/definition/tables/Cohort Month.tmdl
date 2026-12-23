@@ -1,0 +1,51 @@
+/// Tabla desconectada de cohortes: un mes por fila, desde el mes de la primera compra entregada hasta el último mes completo observado (Analysis End Date).
+table 'Cohort Month'
+	lineageTag: 0861cdc6-8756-4453-b1b1-a39be08d25d0
+
+	column 'Cohort Month Start'
+		isHidden
+		lineageTag: dabb7a00-78c4-4679-886b-c831fd3c9bf9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Cohort Month Start]
+
+	column 'Cohort Month Key'
+		isHidden
+		lineageTag: 445bc694-23ac-4123-868a-93fd4c93f5d4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Cohort Month Key]
+
+	/// Mes de la primera compra entregada observada (yyyy-mm).
+	column 'Cohort Month'
+		lineageTag: f53e3357-3ce5-4983-843a-290e516ff2da
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Cohort Month]
+		sortByColumn: 'Cohort Month Key'
+
+	partition 'Cohort Month' = calculated
+		mode: import
+		source =
+				VAR FirstDeliveredPurchase =
+				    CALCULATE (
+				        MIN ( '`commercial` `gold` `fact_orders`'[order_purchase_timestamp] ),
+				        '`commercial` `gold` `fact_orders`'[order_status] = "delivered"
+				    )
+				VAR LastSale = MAX ( '`commercial` `gold` `fact_sales`'[order_purchase_timestamp] )
+				VAR CutoffDate =
+				    IF ( INT ( LastSale ) = EOMONTH ( LastSale, 0 ), INT ( LastSale ), EOMONTH ( LastSale, -1 ) )
+				VAR FirstMonthStart = DATE ( YEAR ( FirstDeliveredPurchase ), MONTH ( FirstDeliveredPurchase ), 1 )
+				RETURN
+				    SELECTCOLUMNS (
+				        FILTER (
+				            '`commercial` `gold` `dim_date`',
+				            DAY ( '`commercial` `gold` `dim_date`'[date] ) = 1
+				                && '`commercial` `gold` `dim_date`'[date] >= FirstMonthStart
+				                && '`commercial` `gold` `dim_date`'[date] <= CutoffDate
+				        ),
+				        "Cohort Month Start", '`commercial` `gold` `dim_date`'[date],
+				        "Cohort Month Key", '`commercial` `gold` `dim_date`'[year_month_key],
+				        "Cohort Month", '`commercial` `gold` `dim_date`'[year_month]
+				    )
+

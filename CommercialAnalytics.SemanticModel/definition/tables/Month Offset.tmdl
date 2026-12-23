@@ -1,0 +1,16 @@
+/// Tabla desconectada de meses transcurridos desde la primera compra entregada (0 = mes de la cohorte).
+table 'Month Offset'
+	lineageTag: e4da79a5-814f-4e60-975d-77fa85363dab
+
+	/// Meses transcurridos desde el mes de la cohorte (0 = mes de la primera compra).
+	column 'Month Offset'
+		formatString: 0
+		lineageTag: 55b6be36-6393-494d-811a-b17137f1fb2d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Offset]
+
+	partition 'Month Offset' = calculated
+		mode: import
+		source = SELECTCOLUMNS ( GENERATESERIES ( 0, 23, 1 ), "Month Offset", [Value] )
+

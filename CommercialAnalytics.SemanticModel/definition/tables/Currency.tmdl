@@ -1,0 +1,27 @@
+/// Tabla desconectada para seleccionar la moneda de las medidas dinámicas (BRL por defecto).
+table Currency
+	lineageTag: 39ec1bff-7a68-4f38-a948-8bc3aaf78d98
+
+	column Currency
+		lineageTag: 6a3cfb47-5631-4763-aaa0-ab8537f9e232
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Currency]
+		sortByColumn: 'Currency Order'
+
+	column 'Currency Order'
+		isHidden
+		lineageTag: 9c57dd98-50f4-4988-b6ea-af5986a94ecf
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Currency Order]
+
+	partition Currency = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "Currency", STRING,
+				    "Currency Order", INTEGER,
+				    { { "BRL", 1 }, { "USD", 2 } }
+				)
+

@@ -1,0 +1,92 @@
+/// Vendedores. Una fila por seller_id.
+table '`commercial` `gold` `dim_seller`'
+	lineageTag: 8adb6b6e-57e5-4d57-b5e0-bf60403eeac6
+
+	column seller_zip_code_prefix
+		dataType: string
+		lineageTag: 49c76044-70fa-47cd-81f2-437c18ad5f81
+		summarizeBy: none
+		sourceColumn: seller_zip_code_prefix
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_state
+		dataType: string
+		lineageTag: 3996d311-4758-4ff8-bf02-49eaba21c1f5
+		summarizeBy: none
+		sourceColumn: seller_state
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_id
+		dataType: string
+		lineageTag: 34dd20a4-5592-4d93-bac9-00515c97f03c
+		summarizeBy: none
+		sourceColumn: seller_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_city
+		dataType: string
+		lineageTag: 436a08f1-01ac-4726-a6ab-60240cea7393
+		summarizeBy: none
+		sourceColumn: seller_city
+
+		annotation SummarizationSetBy = Automatic
+
+	column geo_key
+		dataType: string
+		isHidden
+		lineageTag: 60004294-f40d-4096-8655-ad190000fd63
+		summarizeBy: none
+		sourceColumn: geo_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_latitude
+		dataType: double
+		lineageTag: 3809ce7d-ac0e-46e8-86d8-b35f560a8b13
+		summarizeBy: none
+		sourceColumn: seller_latitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column seller_longitude
+		dataType: double
+		lineageTag: c1eabb86-9cb8-4e2b-9f04-bf8c42f64937
+		summarizeBy: none
+		sourceColumn: seller_longitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column geo_quality_status
+		dataType: string
+		lineageTag: 9f865701-a765-44fc-a13d-328d352218e4
+		summarizeBy: none
+		sourceColumn: geo_quality_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column geolocation_status
+		dataType: string
+		lineageTag: 11874af2-1bd2-4d7e-8924-1f133f3aa18b
+		summarizeBy: none
+		sourceColumn: geolocation_status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '`commercial` `gold` `dim_seller`' = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog="commercial", Database="gold", QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    dim_seller_gold_commercial_Table = Source{[Item="dim_seller",Schema="gold",Catalog="commercial",Kind="Table"]}[Data]
+				in
+				    dim_seller_gold_commercial_Table
+
+	annotation PBI_ResultType = Table
+

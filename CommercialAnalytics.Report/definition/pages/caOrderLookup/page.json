@@ -1,0 +1,9 @@
+{
+  "visibility": "HiddenInViewMode",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "caOrderLookup",
+  "displayName": "Order Lookup",
+  "displayOption": "FitToPage",
+  "height": 900,
+  "width": 1600
+}

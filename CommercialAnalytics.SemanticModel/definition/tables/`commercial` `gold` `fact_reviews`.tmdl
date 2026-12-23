@@ -1,0 +1,168 @@
+/// Un registro por reseña; review_id no es único.
+table '`commercial` `gold` `fact_reviews`'
+	lineageTag: b6c2a11f-1d2a-4118-8e6e-45251dd57e5c
+
+	column order_id
+		dataType: string
+		isHidden
+		lineageTag: 405359b2-d3c9-40f9-a63c-d45c95eefa1f
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_id
+		dataType: string
+		isHidden
+		lineageTag: 31c80cec-0a12-49ac-a991-8ae8293aa14c
+		summarizeBy: none
+		sourceColumn: review_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_score
+		dataType: int64
+		formatString: 0
+		lineageTag: 39b9455c-8506-4c4d-b7ae-07a1c0e3e5ae
+		summarizeBy: none
+		sourceColumn: review_score
+
+		annotation SummarizationSetBy = User
+
+	column review_comment_title
+		dataType: string
+		lineageTag: a92edc06-3015-45dd-922b-669ad31e11d6
+		summarizeBy: none
+		sourceColumn: review_comment_title
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_comment_message
+		dataType: string
+		lineageTag: 5c162484-ac51-415b-ad05-b52f48c39bca
+		summarizeBy: none
+		sourceColumn: review_comment_message
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_creation_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: f7ff92bf-f8de-41ec-b87d-4992c05752e2
+		summarizeBy: none
+		sourceColumn: review_creation_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_answer_timestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 3e9cd239-e5f5-4650-9348-7044d197219a
+		summarizeBy: none
+		sourceColumn: review_answer_timestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column dq_invalid_review_sequence
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 64fc2cc5-5002-4ec9-a720-df7bfe4eaeb3
+		summarizeBy: none
+		sourceColumn: dq_invalid_review_sequence
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: string
+		isHidden
+		lineageTag: 3bf0ea86-a80e-48ea-9d68-386483c93635
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_status
+		dataType: string
+		isHidden
+		lineageTag: 5674bfd0-8354-4113-9c9a-2494109db3d7
+		summarizeBy: none
+		sourceColumn: order_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column purchase_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: db862853-fb42-4c0e-a132-accee32c4d57
+		summarizeBy: none
+		sourceColumn: purchase_date_key
+
+		annotation SummarizationSetBy = User
+
+	column review_creation_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c968adb3-ed89-4e21-9ff4-b87eb552abc1
+		summarizeBy: none
+		sourceColumn: review_creation_date_key
+
+		annotation SummarizationSetBy = User
+
+	column review_answer_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 69496af2-458e-405b-970c-ab43acbf4039
+		summarizeBy: none
+		sourceColumn: review_answer_date_key
+
+		annotation SummarizationSetBy = User
+
+	column review_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 535f7eee-68b5-4c69-9ebe-a401877e6a9d
+		summarizeBy: none
+		sourceColumn: review_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column has_written_comment
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 10c77c20-3335-4aca-8fac-adb778433daa
+		summarizeBy: none
+		sourceColumn: has_written_comment
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_score_group
+		dataType: string
+		lineageTag: b010d22c-cfa7-4bf2-9240-66e53d56c2ab
+		summarizeBy: none
+		sourceColumn: review_score_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_response_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 38f8928a-967c-4a8d-9be2-158f0640402b
+		summarizeBy: none
+		sourceColumn: review_response_days
+
+		annotation SummarizationSetBy = User
+
+	partition '`commercial` `gold` `fact_reviews`' = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog="commercial", Database="gold", QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    fact_reviews_gold_commercial_Table = Source{[Item="fact_reviews",Schema="gold",Catalog="commercial",Kind="Table"]}[Data]
+				in
+				    fact_reviews_gold_commercial_Table
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,197 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.5.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "Fluent2-CY26SU12",
+      "reportVersionAtImport": {
+        "visual": "2.16.0",
+        "report": "3.5.0",
+        "page": "2.4.0"
+      },
+      "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "CommercialAnalytics.json",
+      "reportVersionAtImport": {
+        "visual": "2.16.0",
+        "report": "3.5.0",
+        "page": "2.4.0"
+      },
+      "type": "RegisteredResources"
+    }
+  },
+  "objects": {
+    "section": [
+      {
+        "properties": {
+          "verticalAlignment": {
+            "expr": {
+              "Literal": {
+                "Value": "'Top'"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "expanded": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "resourcePackages": [
+    {
+      "name": "SharedResources",
+      "type": "SharedResources",
+      "items": [
+        {
+          "name": "Fluent2-CY26SU12",
+          "path": "BaseThemes/Fluent2-CY26SU12.json",
+          "type": "BaseTheme"
+        }
+      ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "ca_calendar.svg",
+          "path": "ca_calendar.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ca_card.svg",
+          "path": "ca_card.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ca_currency.svg",
+          "path": "ca_currency.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ca_kpi_box.svg",
+          "path": "ca_kpi_box.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ca_kpi_card.svg",
+          "path": "ca_kpi_card.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ca_kpi_cart.svg",
+          "path": "ca_kpi_cart.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ca_kpi_check.svg",
+          "path": "ca_kpi_check.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ca_kpi_clock.svg",
+          "path": "ca_kpi_clock.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ca_kpi_coins.svg",
+          "path": "ca_kpi_coins.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ca_kpi_layers.svg",
+          "path": "ca_kpi_layers.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ca_kpi_people.svg",
+          "path": "ca_kpi_people.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ca_kpi_repeat.svg",
+          "path": "ca_kpi_repeat.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ca_kpi_scale.svg",
+          "path": "ca_kpi_scale.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ca_kpi_star.svg",
+          "path": "ca_kpi_star.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ca_kpi_thumb.svg",
+          "path": "ca_kpi_thumb.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ca_kpi_trend.svg",
+          "path": "ca_kpi_trend.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ca_kpi_truck.svg",
+          "path": "ca_kpi_truck.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ca_layers.svg",
+          "path": "ca_layers.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ca_logo.svg",
+          "path": "ca_logo.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ca_pin.svg",
+          "path": "ca_pin.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ca_status.svg",
+          "path": "ca_status.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ca_tag.svg",
+          "path": "ca_tag.svg",
+          "type": "Image"
+        },
+        {
+          "name": "CommercialAnalytics.json",
+          "path": "CommercialAnalytics.json",
+          "type": "CustomTheme"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "exportDataMode": "AllowSummarized",
+    "defaultDrillFilterOtherVisuals": true,
+    "allowChangeFilterTypes": true,
+    "useEnhancedTooltips": true,
+    "useDefaultAggregateDisplayName": true,
+    "queryLimitOption": "None",
+    "customMemoryLimit": "1048576",
+    "customTimeoutLimit": "225"
+  },
+  "linguisticSchemaSyncVersion": 2
+}

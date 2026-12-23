@@ -1,0 +1,91 @@
+relationship AutoDetected_b491ea58-98e1-47cb-91b2-c719eb2acdd7
+	fromColumn: '`commercial` `gold` `fact_orders`'.customer_id
+	toColumn: '`commercial` `gold` `dim_customer`'.customer_id
+
+relationship AutoDetected_e7920b21-a7fb-4bb2-b881-06056c840e9d
+	fromColumn: '`commercial` `gold` `fact_payments`'.customer_id
+	toColumn: '`commercial` `gold` `dim_customer`'.customer_id
+
+relationship AutoDetected_c3efde4d-addd-439b-a04a-938d12cd5580
+	fromColumn: '`commercial` `gold` `fact_reviews`'.customer_id
+	toColumn: '`commercial` `gold` `dim_customer`'.customer_id
+
+relationship AutoDetected_3c85a8c8-8d0d-4d88-8211-ecfae9672c1c
+	fromColumn: '`commercial` `gold` `fact_sales`'.customer_id
+	toColumn: '`commercial` `gold` `dim_customer`'.customer_id
+
+relationship AutoDetected_b849f29d-e5c7-419c-9b6b-7b5db25e830e
+	fromColumn: '`commercial` `gold` `fact_sales`'.seller_id
+	toColumn: '`commercial` `gold` `dim_seller`'.seller_id
+
+relationship AutoDetected_a525b72c-61af-440a-8534-d93bbfdab544
+	fromColumn: '`commercial` `gold` `fact_sales`'.product_id
+	toColumn: '`commercial` `gold` `dim_product`'.product_id
+
+relationship rel_fact_orders_purchase_date
+	fromColumn: '`commercial` `gold` `fact_orders`'.purchase_date_key
+	toColumn: '`commercial` `gold` `dim_date`'.date_key
+
+relationship rel_fact_sales_purchase_date
+	fromColumn: '`commercial` `gold` `fact_sales`'.purchase_date_key
+	toColumn: '`commercial` `gold` `dim_date`'.date_key
+
+relationship rel_fact_payments_purchase_date
+	fromColumn: '`commercial` `gold` `fact_payments`'.purchase_date_key
+	toColumn: '`commercial` `gold` `dim_date`'.date_key
+
+relationship rel_fact_reviews_purchase_date
+	fromColumn: '`commercial` `gold` `fact_reviews`'.purchase_date_key
+	toColumn: '`commercial` `gold` `dim_date`'.date_key
+
+relationship rel_fact_orders_approval_date
+	isActive: false
+	fromColumn: '`commercial` `gold` `fact_orders`'.approval_date_key
+	toColumn: '`commercial` `gold` `dim_date`'.date_key
+
+relationship rel_fact_orders_carrier_date
+	isActive: false
+	fromColumn: '`commercial` `gold` `fact_orders`'.carrier_date_key
+	toColumn: '`commercial` `gold` `dim_date`'.date_key
+
+relationship rel_fact_orders_delivery_date
+	isActive: false
+	fromColumn: '`commercial` `gold` `fact_orders`'.delivery_date_key
+	toColumn: '`commercial` `gold` `dim_date`'.date_key
+
+relationship rel_fact_orders_estimated_delivery_date
+	isActive: false
+	fromColumn: '`commercial` `gold` `fact_orders`'.estimated_delivery_date_key
+	toColumn: '`commercial` `gold` `dim_date`'.date_key
+
+relationship rel_fact_sales_shipping_limit_date
+	isActive: false
+	fromColumn: '`commercial` `gold` `fact_sales`'.shipping_limit_date_key
+	toColumn: '`commercial` `gold` `dim_date`'.date_key
+
+relationship rel_fact_reviews_creation_date
+	isActive: false
+	fromColumn: '`commercial` `gold` `fact_reviews`'.review_creation_date_key
+	toColumn: '`commercial` `gold` `dim_date`'.date_key
+
+relationship rel_fact_reviews_answer_date
+	isActive: false
+	fromColumn: '`commercial` `gold` `fact_reviews`'.review_answer_date_key
+	toColumn: '`commercial` `gold` `dim_date`'.date_key
+
+relationship rel_fact_orders_dim_order
+	fromColumn: '`commercial` `gold` `fact_orders`'.order_id
+	toColumn: dim_order.order_id
+
+relationship rel_fact_sales_dim_order
+	fromColumn: '`commercial` `gold` `fact_sales`'.order_id
+	toColumn: dim_order.order_id
+
+relationship rel_fact_payments_dim_order
+	fromColumn: '`commercial` `gold` `fact_payments`'.order_id
+	toColumn: dim_order.order_id
+
+relationship rel_fact_reviews_dim_order
+	fromColumn: '`commercial` `gold` `fact_reviews`'.order_id
+	toColumn: dim_order.order_id
+

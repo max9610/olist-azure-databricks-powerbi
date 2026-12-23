@@ -1,0 +1,43 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DatabricksHost","DatabricksHttpPath","`commercial` `gold` `dim_date`","`commercial` `gold` `dim_customer`","`commercial` `gold` `dim_seller`","`commercial` `gold` `dim_product`","`commercial` `gold` `fact_orders`","`commercial` `gold` `fact_payments`","`commercial` `gold` `fact_reviews`","`commercial` `gold` `fact_sales`"]
+
+annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
+
+annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":[]}
+
+annotation BestPracticeAnalyzer_ExternalRuleFiles = ["https://raw.githubusercontent.com/microsoft/Analysis-Services/master/BestPracticeRules/BPARules.json"]
+
+annotation __TEdtr = 1
+
+ref table '`commercial` `gold` `dim_date`'
+ref table '`commercial` `gold` `dim_customer`'
+ref table '`commercial` `gold` `dim_seller`'
+ref table '`commercial` `gold` `dim_product`'
+ref table '`commercial` `gold` `fact_orders`'
+ref table '`commercial` `gold` `fact_payments`'
+ref table '`commercial` `gold` `fact_reviews`'
+ref table '`commercial` `gold` `fact_sales`'
+ref table dim_order
+ref table _Measures
+ref table Currency
+ref table 'Cohort Month'
+ref table 'Month Offset'
+ref table analysis_cutoff
+ref table security_user_state
+
+ref role RLS_Static_SP
+ref role RLS_Dynamic
+
+ref cultureInfo en-US
+
