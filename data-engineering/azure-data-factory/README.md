@@ -34,13 +34,27 @@ passwords or keys.
 
 The export defines **no triggers**, pipeline parameters or global parameters. Dates and paths are fixed.
 
+## Recorded executions
+
+Manual **Debug** runs of the original pipelines in the project factory, as observed by the author in
+ADF Studio (Monitor → Pipeline runs → Debug).
+
+| Pipeline | Date | Status | Duration |
+|---|---|---|---|
+| `pl_ingest_olist_bronze` | 2026-12-17 | Succeeded | 29 s |
+| `pl_ingest_fx_bronze` | 2026-12-18 | Succeeded | 24 s |
+
+Run identifiers, logs and screenshots are not included in this repository. These were manual runs;
+no trigger or schedule exists.
+
 ## Configured versus executed
 
 | Statement | Evidence |
 |---|---|
 | Both pipelines were defined and published (2026-12-18) | The exported template |
 | Their target paths are the ones the notebooks read | Notebooks `00` and `01` |
-| A specific pipeline run succeeded | **Not included.** The export has no run history |
+| Each original pipeline completed a manual Debug run | Author observation in ADF Studio; the export itself has no run history |
+| The sanitized templates in this repository deploy and run | **Not tested** |
 
 ## Deploying (not tested from this copy)
 

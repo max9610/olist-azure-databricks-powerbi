@@ -7,7 +7,7 @@ Power BI Project (PBIP / TMDL / PBIR).
 The solution, its workspace and its Power BI project are named **Commercial Analytics**.
 
 > **Repository status.** Data Factory definitions, Databricks notebooks, the semantic model and the
-> report are included. Run histories and cloud configuration are not.
+> report are included. Run logs and cloud configuration are not.
 
 ## Architecture
 
@@ -56,6 +56,7 @@ Figures measured on the loaded model.
 
 | Area | Result |
 |---|---|
+| Data Factory runs | Manual Debug runs of the original pipelines succeeded: Olist files on 2026-12-17 (29 s), exchange rates on 2026-12-18 (24 s), as observed by the author in ADF Studio |
 | Medallion layers | 1,551,690 source records · 1,289,861 Silver · 572,634 Gold (as recorded in the notebooks) |
 | Volume | 99,441 orders · 112,650 items · 103,886 payments · 99,224 reviews |
 | Period | Purchases from September 2016 to October 2018 |
@@ -121,9 +122,10 @@ olist-azure-databricks-powerbi/
 
 ## Known limitations
 
-- No run history is included, and storage roles and network settings are not documented.
+- No run logs are included, and storage roles and network settings are not documented.
 - Loads are full overwrites over a fixed date range; there is no incremental processing or trigger.
-- The published definitions and notebooks were not redeployed or re-executed from this copy.
+- The successful runs above belong to the original factory. The sanitized templates and notebooks in
+  this repository have not been deployed or executed.
 - This published copy was checked offline; opening and refreshing it needs your own workspace.
 - Report pages use a fixed date filter (up to 2018-08-31) that does not move with new data.
 - The permission table is static; changing permissions requires republishing.

@@ -49,7 +49,8 @@ Taken from the notebooks' own summaries; the notebooks were not re-run for this 
 
 | Item | Status |
 |---|---|
-| Pipeline and notebook run history | Not exported |
+| Run logs | Not exported. Two successful manual ADF Debug runs are [recorded](azure-data-factory/README.md#recorded-executions) |
+| Test of the sanitized copy | ADF templates not deployed or run; notebooks not run |
 | Step that places the Olist files in `landing/` | No code or definition found |
 | Triggers and orchestration | None defined in Data Factory or in the Databricks workspace |
 | Storage configuration (roles, network, lifecycle) | Not exported |
