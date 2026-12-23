@@ -30,7 +30,7 @@ flowchart TB
     subgraph PBI["Power BI"]
         M["Semantic model"]
         R["Power BI report"]
-        P["Workspace · App<br/>Deployment pipeline"]
+        P["Workspace · App<br/>Deployment<br/>pipeline"]
     end
     O -.-> L
     L -->|"ADF pl_ingest_olist_bronze"| BO
