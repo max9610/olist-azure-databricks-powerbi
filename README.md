@@ -23,7 +23,7 @@ flowchart TB
         BF["bronze/fx"]
     end
     subgraph DBX["Databricks"]
-        V[("Bronze<br/>Unity Catalog volume")]
+        V[("Bronze<br/>Unity Catalog<br/>volume")]
         S[("Silver<br/>10 Delta tables")]
         G[("Gold<br/>10 Delta tables")]
     end
