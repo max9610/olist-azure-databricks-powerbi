@@ -1,0 +1,24 @@
+# Power BI: local data and settings
+**/.pbi/
+*.abf
+*.pbix
+*.pbit
+
+# Backups and model dumps
+_backups/
+*.bim
+*.bak
+
+# Dependencies, caches, logs and temporary files
+node_modules/
+__pycache__/
+*.log
+*.tar
+*.zip
+*.tmp
+
+# Secrets
+.env
+.env.*
+!.env.example
+.databrickscfg

@@ -1,0 +1,32 @@
+[
+  {
+    "date": "2015-12-31",
+    "base": "BRL",
+    "quote": "USD",
+    "rate": 0.2525
+  },
+  {
+    "date": "2016-01-04",
+    "base": "BRL",
+    "quote": "USD",
+    "rate": 0.24755
+  },
+  {
+    "date": "2016-01-05",
+    "base": "BRL",
+    "quote": "USD",
+    "rate": 0.24977
+  },
+  {
+    "date": "2016-01-06",
+    "base": "BRL",
+    "quote": "USD",
+    "rate": 0.24791
+  },
+  {
+    "date": "2016-01-07",
+    "base": "BRL",
+    "quote": "USD",
+    "rate": 0.24699
+  }
+]
