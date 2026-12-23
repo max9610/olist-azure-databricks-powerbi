@@ -1,0 +1,136 @@
+# Olist E-Commerce Analytics — End-to-End Data Engineering & Business Intelligence
+
+End-to-end commercial analytics on the Brazilian Olist e-commerce dataset: a cloud data
+platform on Azure and Databricks, and a Power BI semantic model and report delivered as a
+Power BI Project (PBIP / TMDL / PBIR).
+
+The solution, its workspace and its Power BI project are named **Commercial Analytics**.
+
+> **Repository status.** Data Factory definitions, Databricks notebooks, the semantic model and the
+> report are included. Run histories and cloud configuration are not.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    X["Frankfurter API<br/>ECB rates"] -->|"ADF pl_ingest_fx_bronze"| BF
+    O["Olist CSV files"] -.-> L
+    subgraph ADLS["ADLS Gen2"]
+        L["landing/olist"]
+        BF["bronze/fx"]
+        BO["bronze/olist"]
+    end
+    L -->|"ADF pl_ingest_olist_bronze"| BO
+    BF -->|"00 · Python"| V[("Bronze<br/>Unity Catalog volume")]
+    BO -->|"01 · Python"| V
+    V -->|"03 · PySpark"| S[("Silver<br/>10 Delta tables")]
+    S -->|"04 · PySpark"| G[("Gold<br/>10 Delta tables")]
+    G -->|"Import, 8 tables"| M["Semantic model"]
+    M --> R["Power BI report"]
+    R --> P["Workspace · App<br/>Deployment pipeline"]
+```
+
+The dotted arrow is a step with no code in this repository.
+
+| Capability | Technology | Evidence here |
+|---|---|---|
+| API ingestion | Azure Data Factory Copy activity, REST to JSON | [ADF definitions](data-engineering/azure-data-factory/README.md) |
+| File ingestion | ADF binary copy; Python client of the Azure Storage REST API | ADF definitions, notebooks `00`, `01` |
+| Storage | ADLS Gen2, managed identity and SAS access | [adls-gen2.md](data-engineering/adls-gen2.md) |
+| Profiling and data quality | PySpark, assertions, audit cells | Notebooks `02`, `03`, `04` |
+| Transformation and modelling | PySpark, Delta Lake managed tables, Unity Catalog | Notebooks `03`, `04` |
+| SQL | Catalog, schema and volume DDL | Notebook `00` |
+| Analytics | TMDL, DAX, row-level security, PBIR | Model and report folders |
+| Delivery | Power BI Service | [Documented](docs/09-power-bi-service.md) |
+
+## Power BI solution
+
+- 15 tables, 89 DAX measures and 21 relationships (14 active)
+- Five report pages plus two hidden order pages (drillthrough and lookup)
+- BRL / USD currency switch, year-over-year and rolling three-month analysis, cohort retention
+- Static and dynamic row-level security by customer state
+
+## Results
+
+Figures measured on the loaded model.
+
+| Area | Result |
+|---|---|
+| Medallion layers | 1,551,690 source records · 1,289,861 Silver · 572,634 Gold (as recorded in the notebooks) |
+| Volume | 99,441 orders · 112,650 items · 103,886 payments · 99,224 reviews |
+| Period | Purchases from September 2016 to October 2018 |
+| Merchandise value | BRL 13,591,643.70 · USD 4,050,148.91 |
+| Currency conversion | Every date and rate pair in sales and payments matches the source rate file. The previous rate is carried forward on 27,000 item rows and 25,154 payment rows |
+| Order reconciliation | 98,089 matched · 775 without items · 367 paid above items · 209 paid below items · 1 without payment |
+| Data quality flags | 189 invalid date sequences · 23 incomplete deliveries · 4 shipping limits after 2018 · 3 undefined payment types · 2 zero installments |
+| Best Practice Analyzer | Violations reduced from 354 to 313 with changes that do not alter DAX |
+| Performance | A candidate DAX optimization showed no measurable gain in benchmarks and was reverted |
+| Security regression | 137,060 measure values compared before and after the security changes, with no role applied: 0 differences |
+
+## Row-level security
+
+`RLS_Dynamic` maps the signed-in user to customer states through a permission table.
+`dim_order` is not related to the customer dimension, so it has its own filter. All users
+share one analysis cutoff date, stored as a single value.
+
+| Test profile | States | Orders* |
+|---|---|---|
+| `gerente.usa@example.com` | SP | 41,736 |
+| `gerente.europa@example.com` | RJ, MG | 24,479 |
+| `gerente.canada@example.com` | PR | 5,045 |
+| `invitado@example.com` | none | no transactional data |
+
+\* With the report page filter (purchases up to 2018-08-31). Verified manually with *View as*.
+User addresses in this repository are placeholders. Details: [design](docs/07-rls-design.md)
+and [validation](docs/08-rls-validation.md).
+
+## Power BI Service
+
+Published to a Premium Per User workspace with an App and a three-stage deployment pipeline
+(Development, Test, Production). Cloud connection to Databricks, without an on-premises gateway.
+Observed refresh durations: 22 s (Production) and 19 s (Test). These are manual observations
+by the author; no logs are included.
+
+## Getting started
+
+**Data platform.** Deploy the [Data Factory pipelines](data-engineering/azure-data-factory/README.md), then
+run the [notebooks](data-engineering/README.md#running-them).
+
+**Power BI.** Requirements: Power BI Desktop with Power BI Project support, and a Databricks SQL
+warehouse that exposes the tables in the [Gold contract](data-engineering/gold-model-contract.md).
+
+1. Open `CommercialAnalytics.pbip`.
+2. **Transform data → Edit parameters**: set `DatabricksHost` and `DatabricksHttpPath`.
+3. Sign in to Databricks with your own credentials and refresh.
+4. Replace the sample addresses in the `security_user_state` table with your users.
+5. After publishing, add them to `RLS_Dynamic` only, with the Viewer role.
+
+Report tooling (Node.js 22): `cd report-tools && npm install && npm run validate`.
+
+## Repository structure
+
+```text
+olist-azure-databricks-powerbi/
+├── CommercialAnalytics.pbip
+├── CommercialAnalytics.Report/          report definition (PBIR)
+├── CommercialAnalytics.SemanticModel/   semantic model (TMDL)
+├── data-engineering/                    ADF, ADLS Gen2, Databricks notebooks, Gold contract
+├── docs/                                project log, in Spanish
+└── report-tools/                        report build, validation and model scripts
+```
+
+## Known limitations
+
+- No run history is included, and storage roles and network settings are not documented.
+- Loads are full overwrites over a fixed date range; there is no incremental processing or trigger.
+- The published definitions and notebooks were not redeployed or re-executed from this copy.
+- This published copy was checked offline; opening and refreshing it needs your own workspace.
+- Report pages use a fixed date filter (up to 2018-08-31) that does not move with new data.
+- The permission table is static; changing permissions requires republishing.
+- Power BI Service validation was manual.
+
+## Data
+
+[Olist Brazilian E-Commerce public dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce).
+The dataset is not included; check its license before reuse.
+No license file has been chosen for the code yet.
