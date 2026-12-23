@@ -61,3 +61,6 @@ Taken from the notebooks' own summaries; the notebooks were not re-run for this 
 [Exchange-rate sample](exchange-rates/brl_usd_sample.json): first 5 of 768 records of a local copy of
 the BRL to USD file (2015-12-31 to 2018-12-31), in the format returned by the API. Its rates match the
 values loaded in the semantic model.
+
+Source: ECB statistics, through the Frankfurter API. BRL to USD is a cross rate computed by Frankfurter.
+See [data sources and reuse terms](../README.md#data-sources).

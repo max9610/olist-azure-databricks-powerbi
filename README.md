@@ -12,22 +12,36 @@ The solution, its workspace and its Power BI project are named **Commercial Anal
 ## Architecture
 
 ```mermaid
-flowchart LR
-    X["Frankfurter API<br/>ECB rates"] -->|"ADF pl_ingest_fx_bronze"| BF
-    O["Olist CSV files"] -.-> L
+flowchart TB
+    subgraph SRC["Sources"]
+        O["Olist CSV files"]
+        X["Frankfurter API<br/>ECB rates"]
+    end
     subgraph ADLS["ADLS Gen2"]
         L["landing/olist"]
-        BF["bronze/fx"]
         BO["bronze/olist"]
+        BF["bronze/fx"]
     end
+    subgraph DBX["Databricks"]
+        V[("Bronze<br/>Unity Catalog volume")]
+        S[("Silver<br/>10 Delta tables")]
+        G[("Gold<br/>10 Delta tables")]
+    end
+    subgraph PBI["Power BI"]
+        M["Semantic model"]
+        R["Power BI report"]
+        P["Workspace · App<br/>Deployment pipeline"]
+    end
+    O -.-> L
     L -->|"ADF pl_ingest_olist_bronze"| BO
-    BF -->|"00 · Python"| V[("Bronze<br/>Unity Catalog volume")]
+    X -->|"ADF pl_ingest_fx_bronze"| BF
     BO -->|"01 · Python"| V
-    V -->|"03 · PySpark"| S[("Silver<br/>10 Delta tables")]
-    S -->|"04 · PySpark"| G[("Gold<br/>10 Delta tables")]
-    G -->|"Import, 8 tables"| M["Semantic model"]
-    M --> R["Power BI report"]
-    R --> P["Workspace · App<br/>Deployment pipeline"]
+    BF -->|"00 · Python"| V
+    V -->|"03 · PySpark"| S
+    S -->|"04 · PySpark"| G
+    G -->|"Import, 8 tables"| M
+    M --> R
+    R --> P
 ```
 
 The dotted arrow is a step with no code in this repository.
@@ -131,8 +145,41 @@ olist-azure-databricks-powerbi/
 - The permission table is static; changing permissions requires republishing.
 - Power BI Service validation was manual.
 
-## Data
+## Data sources
 
-[Olist Brazilian E-Commerce public dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce).
-The dataset is not included; check its license before reuse.
-No license file has been chosen for the code yet.
+### Olist Brazilian E-Commerce Dataset
+
+[Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce),
+published by Olist on Kaggle under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+- **Changes made here:** typing and cleaning, removal of duplicate geolocation rows, two manual category
+  translations, dimensional modelling, aggregation and conversion of amounts to USD.
+- **Included in this repository:** no dataset files. Figures derived from the data, and three order
+  identifiers in the report definition and in [docs/08](docs/08-rls-validation.md).
+- **Reuse:** that material keeps the dataset terms: attribution, non-commercial use only, and share-alike
+  for adaptations.
+
+### Exchange rates
+
+Source: [Frankfurter API](https://frankfurter.dev/) (`providers=ecb`), based on the
+[euro foreign exchange reference rates](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html)
+of the European Central Bank. Source of the underlying statistics: ECB statistics.
+
+| Step | Transformation |
+|---|---|
+| Frankfurter | BRL to USD is a cross rate (EUR/USD ÷ EUR/BRL), rounded to five significant digits. The ECB does not publish it in this form |
+| Data Factory | Saves the API response as JSON, without changing values |
+| Silver | Casts the fields to their data types |
+| Gold | Builds a daily calendar (2016–2018), carries the last rate forward on non-publication days and flags those rows |
+| Gold | Converts BRL amounts to USD with the rate for the purchase date, stored with four decimals |
+
+The [sample file](data-engineering/exchange-rates/brl_usd_sample.json) holds 5 unmodified records of the
+API response. The ECB allows free reuse of its statistics when the source is quoted and they are not
+modified ([reuse policy](https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html));
+changes must be stated ([disclaimer](https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html)).
+The reference rates are published for information purposes only. Frankfurter states that provider terms
+apply to its data ([license](https://frankfurter.dev/license/)).
+
+## Code license
+
+No license file has been chosen for the code yet. The data terms above do not grant rights to the code.
